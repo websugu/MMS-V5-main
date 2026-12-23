@@ -1,0 +1,1677 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>Admin Dashboard</title>
+        <link rel="icon" href="IMG/favicon.png" sizes="any">
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+
+    <style>
+      /* ensure icons render */
+      i.fas, i.far, i.fab { display: inline-block; }
+    </style>
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        font-family: "Inter", sans-serif;
+        background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+        min-height: 100vh;
+        color: #1e293b;
+      }
+
+      .navbar {
+        background: white;
+        padding: 20px 40px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .logo {
+        font-size: 28px;
+        font-weight: 700;
+        color: #1e293b;
+      }
+      .user-info {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+      .logout-btn {
+        background: #ef4444;
+        color: white;
+        border: none;
+        padding: 12px 24px;
+        border-radius: 12px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.2s;
+      }
+      .logout-btn:hover {
+        background: #dc2626;
+        transform: translateY(-1px);
+      }
+
+      .app-layout {
+        display: flex;
+        min-height: calc(100vh - 80px);
+      }
+
+      .sidebar {
+        width: 280px;
+        background: white;
+        box-shadow: 4px 0 20px rgba(0, 0, 0, 0.08);
+        padding: 32px 24px;
+      }
+
+      .sidebar-nav {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .sidebar-item {
+        padding: 16px 20px;
+        border-radius: 12px;
+        border: none;
+        background: none;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.2s;
+        color: #64748b;
+        width: 100%;
+        text-align: left;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .sidebar-item.active {
+        background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+        color: white;
+        box-shadow: 0 4px 16px rgba(59, 130, 246, 0.3);
+      }
+
+      .main-content {
+        flex: 1;
+        padding: 40px;
+        overflow-y: auto;
+      }
+
+      .content-section {
+        display: none;
+        background: white;
+        border-radius: 20px;
+        padding: 40px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+        min-height: 600px;
+      }
+
+      .content-section.active {
+        display: block;
+      }
+
+      /* Dashboard Stats */
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 24px;
+        margin-bottom: 40px;
+      }
+      .stat-card {
+        background: white;
+        border-radius: 16px;
+        padding: 28px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        transition: all 0.2s;
+      }
+      .stat-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.12);
+      }
+      .stat-icon {
+        width: 56px;
+        height: 56px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+      }
+      .stat-icon.blue {
+        background: #dbeafe;
+        color: #1d4ed8;
+      }
+      .stat-icon.green {
+        background: #dcfce7;
+        color: #166534;
+      }
+      .stat-icon.orange {
+        background: #fed7aa;
+        color: #92400e;
+      }
+      .stat-icon.red {
+        background: #fee2e2;
+        color: #b91c1c;
+      }
+      .stat-value {
+        font-size: 32px;
+        font-weight: 800;
+        color: #1e293b;
+      }
+      .stat-label {
+        font-size: 14px;
+        color: #64748b;
+        font-weight: 500;
+      }
+
+      /* Filter Buttons */
+      .filter-bar {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 24px;
+      }
+      .filter-btn {
+        padding: 8px 16px;
+        border-radius: 20px;
+        border: 2px solid #e5e7eb;
+        background: white;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 13px;
+        color: #64748b;
+        transition: all 0.2s;
+      }
+      .filter-btn:hover {
+        border-color: #3b82f6;
+        color: #3b82f6;
+      }
+      .filter-btn.active {
+        background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+        color: white;
+        border-color: #3b82f6;
+        box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+      }
+
+      /* Modal */
+      .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(4px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+        padding: 20px;
+      }
+      .modal-overlay.active {
+        display: flex;
+      }
+      .modal-content {
+        background: white;
+        border-radius: 20px;
+        max-width: 600px;
+        width: 100%;
+        max-height: 90vh;
+        overflow-y: auto;
+        box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25);
+        animation: modalSlide 0.3s ease;
+      }
+      @keyframes modalSlide {
+        from {
+          opacity: 0;
+          transform: translateY(30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .modal-header {
+        padding: 24px 32px;
+        border-bottom: 1px solid #f1f5f9;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .modal-body {
+        padding: 32px;
+      }
+      .modal-close {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        border: none;
+        background: #f1f5f9;
+        color: #64748b;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        transition: all 0.2s;
+      }
+      .modal-close:hover {
+        background: #e2e8f0;
+        color: #1e293b;
+      }
+      .detail-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 14px 0;
+        border-bottom: 1px solid #f1f5f9;
+      }
+      .detail-row:last-child {
+        border-bottom: none;
+      }
+      .detail-label {
+        color: #64748b;
+        font-weight: 500;
+      }
+      .detail-value {
+        color: #1e293b;
+        font-weight: 600;
+      }
+
+      /* Recent Activity */
+      .recent-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .recent-item {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 16px 20px;
+        background: #f8fafc;
+        border-radius: 12px;
+        border: 1px solid #f1f5f9;
+      }
+      .recent-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        flex-shrink: 0;
+      }
+
+      /* Products Form */
+      .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+        margin-bottom: 32px;
+      }
+      .form-group {
+        margin-bottom: 24px;
+      }
+      .form-label {
+        display: block;
+        font-weight: 600;
+        margin-bottom: 8px;
+        color: #374151;
+      }
+      .form-input,
+      .form-textarea {
+        width: 100%;
+        padding: 16px 20px;
+        border: 2px solid #e5e7eb;
+        border-radius: 12px;
+        font-size: 16px;
+        font-family: inherit;
+        transition: all 0.2s;
+      }
+      .advanced-fields {
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 24px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        padding: 24px;
+      }
+      .toggle-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        min-height: 58px;
+        padding: 12px 16px;
+        border: 2px solid #e5e7eb;
+        border-radius: 12px;
+        background: white;
+      }
+      .toggle-row input {
+        width: 18px;
+        height: 18px;
+        accent-color: #2563eb;
+      }
+      .image-preview-grid {
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: 180px 1fr;
+        gap: 20px;
+        align-items: start;
+      }
+      .image-preview {
+        width: 180px;
+        height: 180px;
+        object-fit: cover;
+        border-radius: 16px;
+        border: 2px dashed #cbd5e1;
+        background: #f8fafc;
+      }
+      .gallery-preview {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+        gap: 10px;
+      }
+      .gallery-preview img {
+        width: 100%;
+        height: 90px;
+        object-fit: cover;
+        border-radius: 10px;
+        border: 1px solid #e2e8f0;
+      }
+      .stock-low {
+        color: #dc2626 !important;
+      }
+      .status-badge {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 700;
+      }
+      .status-active {
+        background: #dcfce7;
+        color: #166534;
+      }
+      .status-draft {
+        background: #f3f4f6;
+        color: #64748b;
+      }
+      .form-input:focus,
+      .form-textarea:focus {
+        outline: none;
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+      }
+
+      .btn {
+        padding: 14px 28px;
+        border: none;
+        border-radius: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        font-size: 15px;
+      }
+      .btn-primary {
+        background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+        color: white;
+      }
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(59, 130, 246, 0.4);
+      }
+      .btn-secondary {
+        background: #6b7280;
+        color: white;
+      }
+      .btn-danger {
+        background: #ef4444;
+        color: white;
+      }
+
+      .variants-section {
+        grid-column: 1 / -1;
+        background: #f8fafc;
+        padding: 24px;
+        border-radius: 12px;
+      }
+      .add-variant-btn {
+        background: #10b981;
+        color: white;
+        padding: 12px 20px;
+        border-radius: 10px;
+        border: none;
+        cursor: pointer;
+        margin-bottom: 16px;
+      }
+
+      /* Products List */
+      .products-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 24px;
+      }
+      .product-card {
+        background: white;
+        border-radius: 20px;
+        padding: 32px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+        transition: all 0.2s;
+        position: relative;
+      }
+      .product-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.12);
+      }
+      .product-card.edit-active {
+        border: 3px solid #3b82f6;
+      }
+      .edit-mode {
+        position: absolute;
+        top: 16px;
+        right: 16px;
+        background: #3b82f6;
+        color: white;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+      }
+      .product-image {
+        width: 100%;
+        height: 160px;
+        object-fit: cover;
+        border-radius: 16px;
+        margin-bottom: 20px;
+      }
+      .product-title {
+        font-size: 22px;
+        font-weight: 700;
+        margin-bottom: 8px;
+      }
+      .product-price {
+        font-size: 28px;
+        font-weight: 700;
+        color: #059669;
+        margin-bottom: 24px;
+      }
+
+      /* Orders Table */
+      .orders-table {
+        width: 100%;
+        border-collapse: collapse;
+        background: white;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+        min-height: 400px;
+      }
+
+      .orders-table th {
+        background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+        padding: 20px 16px;
+        text-align: left;
+        font-weight: 600;
+        color: #374151;
+        border-bottom: 2px solid #e2e8f0;
+        font-size: 14px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      .orders-table td {
+        padding: 20px 16px;
+        border-bottom: 1px solid #f1f5f9;
+        vertical-align: top;
+      }
+
+      .orders-table tr:hover {
+        background: #f8fafc;
+      }
+
+      .status-badge {
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+      }
+
+      .status-pending {
+        background: #fed7aa;
+        color: #92400e;
+      }
+      .status-processed {
+        background: #dbeafe;
+        color: #1e40af;
+      }
+      .status-shipped {
+        background: #dbeafe;
+        color: #1e40af;
+      }
+      .status-delivered {
+        background: #dcfce7;
+        color: #166534;
+      }
+      .status-cancelled {
+        background: #fee2e2;
+        color: #b91c1c;
+      }
+
+      .total-amount {
+        font-weight: 700;
+        font-size: 18px;
+        color: #059669;
+      }
+
+      .action-buttons {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .orders-list {
+        max-height: 800px;
+        overflow-y: auto;
+      }
+
+      /* Utils */
+      .message {
+        padding: 16px;
+        border-radius: 12px;
+        margin-bottom: 24px;
+        font-weight: 500;
+        text-align: center;
+      }
+      .message-success {
+        background: #dcfce7;
+        color: #166534;
+        border: 1px solid #bbf7d0;
+      }
+      .message-error {
+        background: #fee2e2;
+        color: #dc2626;
+        border: 1px solid #fca5a5;
+      }
+      .loading {
+        text-align: center;
+        padding: 60px;
+        color: #94a3b8;
+      }
+      .spinner {
+        display: inline-block;
+        width: 40px;
+        height: 40px;
+        border: 4px solid #f3f4f6;
+        border-top: 4px solid #3b82f6;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        margin-right: 16px;
+      }
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+      .count-badge {
+        background: #3b82f6;
+        color: white;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .dashboard-toolbar,
+      .section-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 24px;
+      }
+      .toolbar-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .date-input {
+        width: auto;
+        min-width: 145px;
+        padding: 11px 12px;
+        font-size: 13px;
+      }
+      .insight-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.7fr) minmax(280px, 1fr);
+        gap: 24px;
+        margin-bottom: 32px;
+      }
+      .panel-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        padding: 24px;
+        box-shadow: 0 8px 32px rgba(15, 23, 42, 0.06);
+      }
+      .sales-chart {
+        height: 220px;
+        display: flex;
+        align-items: flex-end;
+        gap: 12px;
+        padding: 24px 8px 8px;
+        border-bottom: 1px solid #e2e8f0;
+      }
+      .chart-column {
+        flex: 1;
+        min-width: 28px;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 8px;
+      }
+      .chart-bar {
+        width: 100%;
+        max-width: 42px;
+        min-height: 4px;
+        border-radius: 8px 8px 3px 3px;
+        background: linear-gradient(180deg, #60a5fa, #2563eb);
+        transition: height 0.35s ease;
+        position: relative;
+      }
+      .chart-value {
+        font-size: 10px;
+        color: #64748b;
+        white-space: nowrap;
+      }
+      .chart-label {
+        font-size: 11px;
+        color: #94a3b8;
+        font-weight: 600;
+      }
+      .insight-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 0;
+        border-bottom: 1px solid #f1f5f9;
+        font-size: 13px;
+      }
+      .insight-row:last-child {
+        border-bottom: none;
+      }
+      .table-responsive {
+        overflow-x: auto;
+      }
+      .dashboard-detail-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 24px;
+      }
+      .compact-select {
+        min-width: 150px;
+        padding: 11px 14px;
+        font-size: 13px;
+      }
+      :root {
+        --admin-blue: #2563eb;
+        --admin-ink: #172033;
+        --admin-muted: #64748b;
+        --admin-border: #e7edf5;
+        --admin-canvas: #f4f7fb;
+      }
+      body {
+        background: var(--admin-canvas);
+        color: var(--admin-ink);
+      }
+      .navbar {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        min-height: 76px;
+        padding: 14px 32px;
+        border-bottom: 1px solid var(--admin-border);
+        box-shadow: 0 4px 18px rgba(15, 23, 42, .04);
+      }
+      .logo { font-size: 21px; letter-spacing: -.5px; }
+      .logo i { color: var(--admin-blue); margin-right: 6px; }
+      .user-info { color: var(--admin-muted); font-size: 14px; font-weight: 600; }
+      .logout-btn { padding: 10px 15px; border-radius: 10px; font-size: 13px; }
+      .app-layout { min-height: calc(100vh - 76px); max-width: 1720px; margin: 0 auto; }
+      .sidebar {
+        position: sticky;
+        top: 76px;
+        align-self: flex-start;
+        width: 248px;
+        min-width: 248px;
+        height: calc(100vh - 76px);
+        padding: 28px 16px;
+        border-right: 1px solid var(--admin-border);
+        box-shadow: none;
+      }
+      .sidebar-nav { gap: 6px; }
+      .sidebar-item { padding: 13px 15px; border-radius: 10px; font-size: 14px; }
+      .sidebar-item:not(.active):hover { color: var(--admin-ink); background: #f1f5f9; }
+      .sidebar-item.active {
+        background: #eff6ff;
+        color: #1d4ed8;
+        box-shadow: inset 3px 0 #2563eb;
+      }
+      .sidebar-item.active .count-badge { background: #dbeafe !important; color: #1d4ed8; }
+      .main-content { min-width: 0; padding: 32px; }
+      .content-section {
+        min-height: calc(100vh - 140px);
+        padding: 32px;
+        border: 1px solid var(--admin-border);
+        border-radius: 16px;
+        box-shadow: 0 8px 28px rgba(15, 23, 42, .04);
+      }
+      .stats-grid { gap: 16px; margin-bottom: 24px; }
+      .stat-card {
+        padding: 22px;
+        border: 1px solid var(--admin-border);
+        border-radius: 14px;
+        box-shadow: 0 4px 14px rgba(15, 23, 42, .035);
+      }
+      .stat-card:hover { transform: translateY(-2px); }
+      .stat-value { font-size: 28px; letter-spacing: -.6px; }
+      .panel-card {
+        border-color: var(--admin-border);
+        border-radius: 14px;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, .035);
+      }
+      .btn { border-radius: 9px; }
+      .btn-primary { background: var(--admin-blue); }
+      .btn-primary:hover { background: #1d4ed8; }
+      .form-input, .form-textarea { border: 1px solid #dbe3ee; border-radius: 9px; }
+      .orders-table {
+        min-height: 0;
+        border: 1px solid var(--admin-border);
+        border-radius: 12px;
+        box-shadow: none;
+      }
+      .orders-table th {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        padding: 14px 12px;
+        background: #f8fafc;
+        font-size: 11px;
+        letter-spacing: .55px;
+      }
+      .orders-table td { padding: 14px 12px; }
+      .orders-list { max-height: 70vh; }
+      .table-responsive { overflow-x: auto; border-radius: 12px; }
+      .section-kicker {
+        margin: 0 0 8px;
+        color: var(--admin-muted);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+      }
+      .bulk-toolbar {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin: 0 0 16px;
+        padding: 12px 14px;
+        border: 1px solid var(--admin-border);
+        border-radius: 11px;
+        background: #f8fafc;
+      }
+      .bulk-toolbar [disabled] { opacity: .5; cursor: not-allowed; }
+      .bulk-toolbar .form-input { width: auto; padding: 9px 12px; }
+      @media (max-width: 1024px) {
+        .sidebar .section-kicker { display: none; }
+        .sidebar {
+          position: static;
+          height: auto;
+          min-width: 0;
+          border-right: 0;
+          border-bottom: 1px solid var(--admin-border);
+          padding: 10px 16px;
+        }
+        .sidebar-nav { gap: 8px; }
+        .sidebar-item { width: auto; white-space: nowrap; }
+        .main-content { padding: 20px; }
+        .content-section { min-height: 0; padding: 24px; }
+      }
+      @media (max-width: 600px) {
+        .navbar { padding: 12px 16px; }
+        .logo { font-size: 18px; }
+        .user-info { gap: 8px; }
+        .user-info #user-name { max-width: 140px; overflow: hidden; text-overflow: ellipsis; }
+        .logout-btn { padding: 9px 10px; }
+        .main-content { padding: 12px; }
+        .content-section { padding: 18px 14px; border-radius: 12px; }
+        .dashboard-toolbar h2, .section-toolbar h3 { font-size: 22px !important; }
+        .toolbar-actions { width: 100%; }
+        .toolbar-actions > * { max-width: 100%; }
+        .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+        .stat-card { gap: 10px; padding: 14px 10px; }
+        .stat-icon { width: 40px; height: 40px; font-size: 17px; }
+        .stat-value { font-size: 21px; }
+        .stat-label { font-size: 11px; }
+        .sales-chart { gap: 5px; padding-right: 0; padding-left: 0; }
+      }
+
+      @media (max-width: 1024px) {
+        .app-layout {
+          flex-direction: column;
+        }
+        .sidebar {
+          width: 100%;
+          box-shadow: none;
+          padding: 20px 0;
+        }
+        .sidebar-nav {
+          flex-direction: row;
+          overflow-x: auto;
+        }
+        .main-content {
+          padding: 20px;
+        }
+        .insight-grid {
+          grid-template-columns: 1fr;
+        }
+        .dashboard-detail-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 768px) {
+        .form-grid {
+          grid-template-columns: 1fr;
+        }
+        .advanced-fields,
+        .image-preview-grid {
+          grid-template-columns: 1fr;
+        }
+        .image-preview {
+          width: 100%;
+          height: 220px;
+        }
+        .navbar {
+          padding: 16px 20px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="navbar">
+      <div class="logo"><i class="fas fa-store"></i> Oncase Admin</div>
+      <div class="user-info" id="user-info">
+        <span id="user-name">Loading...</span>
+        <button onclick="adminLogout()" class="logout-btn">
+          <i class="fas fa-sign-out-alt"></i> Logout
+        </button>
+
+      </div>
+
+    </div>
+
+
+
+    <div class="app-layout">
+      <div class="sidebar">
+        <div class="sidebar-nav">
+          <div class="section-kicker" style="padding: 4px 15px 8px; width: 100%;">Workspace</div>
+          <button class="sidebar-item active" onclick="showTab('dashboard')">
+            <i class="fas fa-chart-line"></i> Dashboard
+          </button>
+          <button class="sidebar-item" onclick="showTab('products')">
+            <i class="fas fa-boxes"></i> Products
+            <span id="products-count" class="count-badge"></span>
+          </button>
+          <button class="sidebar-item" onclick="showTab('inventory')">
+            <i class="fas fa-warehouse"></i> Inventory
+            <span id="inventory-alert-count" class="count-badge"></span>
+          </button>
+          <button class="sidebar-item" onclick="showTab('orders')">
+            <i class="fas fa-shopping-bag"></i> Orders
+            <span id="orders-count" class="count-badge"></span>
+          </button>
+          <button class="sidebar-item" onclick="showTab('customers')">
+            <i class="fas fa-users"></i> Customers
+            <span id="customers-count" class="count-badge"></span>
+          </button>
+          <button class="sidebar-item" onclick="showTab('reports')">
+            <i class="fas fa-chart-column"></i> Reports
+          </button>
+
+
+        </div>
+      </div>
+
+      <div class="main-content">
+        <div
+          id="message"
+          class="message"
+          style="
+            display: block;
+            min-height: 0;
+            padding: 0;
+            border: none;
+            background: transparent;
+          "
+        ></div>
+
+        <!-- Dashboard Section -->
+        <div id="dashboard-section" class="content-section active">
+          <div class="dashboard-toolbar">
+            <h2 style="font-size: 28px; font-weight: 700">
+              <i class="fas fa-chart-line"></i> Dashboard Overview
+            </h2>
+            <div class="toolbar-actions">
+              <span id="dashboard-updated" style="font-size:12px;color:#94a3b8"></span>
+              <button onclick="loadDashboard()" class="btn btn-secondary" type="button">
+                <i class="fas fa-arrows-rotate"></i> Refresh
+              </button>
+              <button onclick="exportDashboardReport()" class="btn btn-primary" type="button">
+                <i class="fas fa-file-csv"></i> Export Report
+              </button>
+            </div>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-icon blue"><i class="fas fa-boxes"></i></div>
+              <div>
+                <div class="stat-value" id="dash-products">0</div>
+                <div class="stat-label">Total Products</div>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon green">
+                <i class="fas fa-shopping-bag"></i>
+              </div>
+              <div>
+                <div class="stat-value" id="dash-orders">0</div>
+                <div class="stat-label">Total Orders</div>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon orange">
+                <i class="fas fa-rupee-sign"></i>
+              </div>
+              <div>
+                <div class="stat-value" id="dash-revenue">0F</div>
+                <div class="stat-label">Total Revenue</div>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon red"><i class="fas fa-clock"></i></div>
+              <div>
+                <div class="stat-value" id="dash-pending">0</div>
+                <div class="stat-label">Pending Orders</div>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon blue"><i class="fas fa-chart-pie"></i></div>
+              <div>
+                <div class="stat-value" id="dash-visitors">0</div>
+                <div class="stat-label">Total Visitors</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="insight-grid">
+            <div class="panel-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+                <h3 style="font-size:20px;font-weight:700;">Sales — Last 7 Days</h3>
+                <span id="sales-period-total" style="font-weight:700;color:#059669;"></span>
+              </div>
+              <div id="dash-sales-chart" class="sales-chart">
+                <div class="loading" style="width:100%;padding:20px;">Loading...</div>
+              </div>
+            </div>
+            <div class="panel-card">
+              <h3 style="font-size:20px;font-weight:700;margin-bottom:12px;">Low Stock Alerts</h3>
+              <div id="dash-low-stock">
+                <div class="loading" style="padding:20px;">Loading...</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="dashboard-detail-grid">
+            <div>
+              <h3
+                style="font-size: 20px; font-weight: 700; margin-bottom: 20px"
+              >
+                Recent Orders
+              </h3>
+              <div id="dash-recent-orders" class="recent-list">
+                <div class="loading">
+                  <div class="spinner"></div>
+                  Loading...
+                </div>
+              </div>
+            </div>
+            <div>
+              <h3
+                style="font-size: 20px; font-weight: 700; margin-bottom: 20px"
+              >
+                Order Status Breakdown
+              </h3>
+              <div id="dash-status-breakdown" class="recent-list">
+                <div class="loading">
+                  <div class="spinner"></div>
+                  Loading...
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Products Section -->
+        <div id="products-section" class="content-section">
+          <p class="section-kicker">Catalog management</p>
+          <div class="form-grid">
+            <div>
+              <h2 style="margin-bottom: 8px; font-size: 28px; font-weight: 700">
+                Add/Edit Product
+              </h2>
+              <p style="color: #64748b">
+                Add models (iPhone 11 Pro) & colors (Black) for variants
+              </p>
+            </div>
+            <div style="text-align: right">
+              <button onclick="resetProductForm()" class="btn btn-secondary">
+                <i class="fas fa-plus"></i> New Product
+              </button>
+            </div>
+          </div>
+
+          <form id="product-form">
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="form-label">Product Name</label>
+                <input
+                  type="text"
+                  id="name"
+                  class="form-input"
+                  placeholder="iPhone 15 Pro Max"
+                  required
+                />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Price (F)</label>
+                <input
+                  type="number"
+                  id="price"
+                  class="form-input"
+                  placeholder="99999"
+                  min="0"
+                  step="0.01"
+                  required
+                />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Image URL</label>
+                <input
+                  type="url"
+                  id="imageUrl"
+                  class="form-input"
+                  placeholder="https://images.unsplash.com/photo-xxx"
+                />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Gallery Photos URLs</label>
+                <textarea
+                  id="galleryUrls"
+                  class="form-textarea"
+                  rows="3"
+                  placeholder="https://.../photo1.jpg&#10;https://.../photo2.jpg&#10;https://.../photo3.jpg"
+                ></textarea>
+                <div style="margin-top: 8px; font-size: 13px; color: #94a3b8;">
+                  1 URL per line. (The first image uses Image URL.)
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Description</label>
+                <textarea
+                  id="description"
+                  class="form-textarea"
+                  rows="3"
+                  placeholder="Premium smartphone with A17 Pro chip..."
+                ></textarea>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Category</label>
+                <select id="category" class="form-input">
+                  <option value="">-- Select Category --</option>
+                  <option value="Coques">Coques</option>
+                  <option value="Accessoires">Accessoires</option>
+                  <option value="Chargeurs">Chargeurs</option>
+                  <option value="Écouteurs">Écouteurs</option>
+                  <option value="Autres">Autres</option>
+                </select>
+              </div>
+              <div class="advanced-fields">
+                <div class="form-group">
+                  <label class="form-label">SKU / Product Code</label>
+                  <input type="text" id="sku" class="form-input" placeholder="IP15-BLK-128" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Stock Quantity</label>
+                  <input type="number" id="stock" class="form-input" min="0" step="1" value="0" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Cost Price (F)</label>
+                  <input type="number" id="costPrice" class="form-input" min="0" step="0.01" placeholder="75000" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Compare-at Price (F)</label>
+                  <input type="number" id="comparePrice" class="form-input" min="0" step="0.01" placeholder="109999" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Product Status</label>
+                  <select id="status" class="form-input">
+                    <option value="active">Active / Visible</option>
+                    <option value="draft">Draft / Hidden</option>
+                  </select>
+                </div>
+                <div class="toggle-row">
+                  <div>
+                    <label class="form-label" style="margin-bottom: 2px">Featured Product</label>
+                    <div style="font-size: 12px; color: #64748b">Highlight this product in stores</div>
+                  </div>
+                  <input type="checkbox" id="featured" aria-label="Featured product" />
+                </div>
+                <div class="form-group" style="grid-column: 1 / -1">
+                  <label class="form-label">Search Tags</label>
+                  <input type="text" id="tags" class="form-input" placeholder="iphone, premium, 128gb, black" />
+                  <div style="margin-top: 8px; font-size: 13px; color: #94a3b8">Separate tags with commas.</div>
+                </div>
+              </div>
+              <div class="image-preview-grid">
+                <div>
+                  <label class="form-label">Main Image Preview</label>
+                  <img id="main-image-preview" class="image-preview" src="https://via.placeholder.com/180x180/e2e8f0/64748b?text=Preview" alt="Main product preview" />
+                </div>
+                <div>
+                  <label class="form-label">Gallery Preview</label>
+                  <div id="gallery-preview" class="gallery-preview"></div>
+                </div>
+              </div>
+            </div>
+
+<div class="variants-section">
+              <button type="button" id="add-iphone-models" class="add-variant-btn" style="background: #8b5cf6;" onclick="addAlliPhoneModels()">
+                <i class="fas fa-mobile-alt"></i> All iPhone Models
+              </button>
+              <button type="button" id="add-iphone-models" class="add-variant-btn" style="background: #8b5cf6; margin-left: 8px;" onclick="clearModelFields()">
+                <i class="fas fa-eraser"></i> Clear All
+              </button>
+              <button type="button" id="add-model" class="add-variant-btn">
+                <i class="fas fa-plus"></i> Add Model
+              </button>
+              <div id="models-container"></div>
+
+              <button
+                type="button"
+                id="add-color"
+                class="add-variant-btn"
+                style="background: #f59e0b"
+              >
+                <i class="fas fa-palette"></i> Add Color (Max 4)
+              </button>
+              <span id="color-limit" style="color: #94a3b8; font-size: 14px"
+                >0/4</span
+              >
+              <div id="colors-container"></div>
+            </div>
+
+            <button
+              type="submit"
+              class="btn btn-primary"
+              style="width: 100%; font-size: 18px; padding: 20px"
+            >
+              <i class="fas fa-save"></i> Save Product
+            </button>
+          </form>
+
+          <div style="margin-top: 48px">
+            <div class="section-toolbar">
+              <h3 style="font-size: 24px">All Products</h3>
+              <div class="toolbar-actions">
+                <select id="product-status-filter" class="form-input compact-select" onchange="applyProductFilters()">
+                  <option value="all">All statuses</option>
+                  <option value="active">Active</option>
+                  <option value="draft">Draft</option>
+                  <option value="low-stock">Low stock (≤ 5)</option>
+                </select>
+                <div style="position: relative; max-width: 320px; width: 100%">
+                  <i class="fas fa-search" style="position:absolute;left:16px;top:50%;transform:translateY(-50%);color:#94a3b8;"></i>
+                  <input type="text" id="product-search" class="form-input" placeholder="Search products..." style="padding-left:44px" />
+                </div>
+                <button onclick="exportProducts()" class="btn btn-secondary" type="button">
+                  <i class="fas fa-file-csv"></i> Export
+                </button>
+              </div>
+            </div>
+            <div id="admin-products">
+              <div class="table-responsive">
+              <table class="orders-table" style="min-height: unset">
+                <thead>
+                  <tr>
+                    <th>Image</th>
+                    <th>Name</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                    <th>Stock</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="products-tbody"></tbody>
+              </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Inventory Section -->
+        <div id="inventory-section" class="content-section">
+          <p class="section-kicker">Stock control</p>
+          <div class="section-toolbar">
+            <div>
+              <h2 style="font-size:28px;font-weight:700;">Inventory</h2>
+              <p style="color:#64748b;margin-top:6px;">Review stock levels and update quantities.</p>
+            </div>
+            <div class="toolbar-actions">
+              <button onclick="loadInventory()" class="btn btn-secondary" type="button">
+                <i class="fas fa-arrows-rotate"></i> Refresh
+              </button>
+              <button onclick="exportInventory()" class="btn btn-primary" type="button">
+                <i class="fas fa-file-csv"></i> Export stock
+              </button>
+            </div>
+          </div>
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-icon blue"><i class="fas fa-boxes-stacked"></i></div>
+              <div><div class="stat-value" id="inventory-sku-count">0</div><div class="stat-label">Products tracked</div></div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon green"><i class="fas fa-cubes"></i></div>
+              <div><div class="stat-value" id="inventory-unit-count">0</div><div class="stat-label">Units in stock</div></div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon orange"><i class="fas fa-triangle-exclamation"></i></div>
+              <div><div class="stat-value" id="inventory-low-count">0</div><div class="stat-label">Low stock (≤ 5)</div></div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon red"><i class="fas fa-circle-xmark"></i></div>
+              <div><div class="stat-value" id="inventory-out-count">0</div><div class="stat-label">Out of stock</div></div>
+            </div>
+          </div>
+          <div class="section-toolbar">
+            <div class="toolbar-actions">
+              <div style="position:relative;max-width:320px;width:100%;">
+                <i class="fas fa-search" style="position:absolute;left:15px;top:50%;transform:translateY(-50%);color:#94a3b8;"></i>
+                <input id="inventory-search" class="form-input" type="search" placeholder="Search name or SKU..." style="padding-left:42px;" oninput="renderInventory()" />
+              </div>
+              <select id="inventory-filter" class="form-input compact-select" onchange="renderInventory()" aria-label="Filter inventory">
+                <option value="all">All stock levels</option>
+                <option value="low">Low stock (≤ 5)</option>
+                <option value="out">Out of stock</option>
+                <option value="healthy">Healthy stock</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="orders-table">
+              <thead>
+                <tr><th>Product</th><th>SKU</th><th>Category</th><th>Price</th><th>Quantity</th><th>Availability</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="inventory-tbody">
+                <tr><td colspan="7" style="text-align:center;padding:48px;color:#94a3b8;">Open the tab to load inventory.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Orders Section -->
+        <div id="orders-section" class="content-section">
+          <p class="section-kicker">Fulfillment</p>
+          <div
+            style="
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+              margin-bottom: 24px;
+              flex-wrap: wrap;
+              gap: 16px;
+            "
+          >
+            <h2 style="font-size: 28px; font-weight: 700">
+              <i class="fas fa-list"></i> All Orders
+            </h2>
+            <div
+              style="
+                display: flex;
+                gap: 12px;
+                align-items: center;
+                flex-wrap: wrap;
+              "
+            >
+              <div style="position: relative; max-width: 280px; width: 100%">
+                <i
+                  class="fas fa-search"
+                  style="
+                    position: absolute;
+                    left: 16px;
+                    top: 50%;
+                    transform: translateY(-50%);
+                    color: #94a3b8;
+                  "
+                ></i>
+                <input
+                  type="text"
+                  id="order-search"
+                  class="form-input"
+                  placeholder="Search by name, phone, ID..."
+                  style="padding-left: 44px"
+                />
+              </div>
+              <button
+                onclick="loadOrders()"
+                class="btn btn-secondary"
+                style="padding: 12px 24px"
+              >
+                <i class="fas fa-refresh"></i> Refresh
+              </button>
+              <button onclick="exportOrders()" class="btn btn-primary" type="button" style="padding:12px 24px;">
+                <i class="fas fa-file-csv"></i> Export
+              </button>
+            </div>
+          </div>
+          <div class="section-toolbar">
+            <div class="toolbar-actions">
+              <label style="font-size:12px;color:#64748b;">From
+                <input type="date" id="order-date-from" class="form-input date-input" onchange="applyOrderFilters()" />
+              </label>
+              <label style="font-size:12px;color:#64748b;">To
+                <input type="date" id="order-date-to" class="form-input date-input" onchange="applyOrderFilters()" />
+              </label>
+              <button onclick="clearOrderDates()" class="btn btn-secondary" type="button" style="padding:11px 14px;">Clear dates</button>
+            </div>
+          </div>
+          <div class="filter-bar">
+            <button
+              class="filter-btn active"
+              onclick="filterOrders('all', this)"
+            >
+              All Orders
+            </button>
+            <button class="filter-btn" onclick="filterOrders('pending', this)">
+              Pending
+            </button>
+            <button
+              class="filter-btn"
+              onclick="filterOrders('processed', this)"
+            >
+              Processed
+            </button>
+            <button class="filter-btn" onclick="filterOrders('shipped', this)">
+              Shipped
+            </button>
+            <button
+              class="filter-btn"
+              onclick="filterOrders('delivered', this)"
+            >
+              Delivered
+            </button>
+            <button class="filter-btn" onclick="filterOrders('cancelled', this)">
+              Cancelled
+            </button>
+          </div>
+          <div class="bulk-toolbar">
+            <span id="bulk-selected-count" style="font-size:13px;font-weight:600;color:#475569;">0 selected</span>
+            <select id="bulk-order-status" class="form-input compact-select" aria-label="Set selected orders status">
+              <option value="">Change status to...</option>
+              <option value="processed">Processed</option>
+              <option value="shipped">Shipped</option>
+              <option value="delivered">Delivered</option>
+              <option value="cancelled">Cancelled</option>
+            </select>
+            <button id="bulk-order-apply" onclick="applyBulkOrderStatus()" class="btn btn-primary" type="button" disabled>
+              Apply to selected
+            </button>
+            <button onclick="clearOrderSelection()" class="btn btn-secondary" type="button">Clear selection</button>
+          </div>
+          <div id="admin-orders" class="orders-list">
+            <div class="table-responsive">
+            <table class="orders-table">
+              <thead>
+                <tr>
+                  <th><input id="select-visible-orders" type="checkbox" aria-label="Select visible orders" onchange="toggleVisibleOrders(this.checked)" /></th>
+                  <th>ID</th>
+                  <th>Customer</th>
+                  <th>Date</th>
+                  <th>Total</th>
+                  <th>Status</th>
+                  <th>Payment</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="orders-tbody"></tbody>
+            </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Customers Section -->
+        <div id="customers-section" class="content-section">
+          <p class="section-kicker">Customer directory</p>
+
+          <div
+
+
+            style="
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+              margin-bottom: 24px;
+              flex-wrap: wrap;
+              gap: 16px;
+            "
+          >
+            <h2 style="font-size: 28px; font-weight: 700">
+              <i class="fas fa-users"></i> All Customers
+            </h2>
+            <div
+              style="
+                display: flex;
+                gap: 12px;
+                align-items: center;
+                flex-wrap: wrap;
+              "
+            >
+              <div style="position: relative; max-width: 280px; width: 100%">
+                <i
+                  class="fas fa-search"
+                  style="
+                    position: absolute;
+                    left: 16px;
+                    top: 50%;
+                    transform: translateY(-50%);
+                    color: #94a3b8;
+                  "
+                ></i>
+                <input
+                  type="text"
+                  id="customer-search"
+                  class="form-input"
+                  placeholder="Search by name, email, phone..."
+                  style="padding-left: 44px"
+                />
+              </div>
+              <button
+                onclick="loadCustomers()"
+                class="btn btn-secondary"
+                style="padding: 12px 24px"
+              >
+                <i class="fas fa-refresh"></i> Refresh
+              </button>
+              <button onclick="exportCustomers()" class="btn btn-primary" type="button" style="padding:12px 24px;">
+                <i class="fas fa-file-csv"></i> Export
+              </button>
+            </div>
+          </div>
+          <div id="admin-customers" class="orders-list">
+            <div class="table-responsive">
+              <table class="orders-table">
+                <thead>
+                  <tr>
+                    <th>Customer</th>
+                    <th>Contact</th>
+                    <th>Location</th>
+                    <th>Orders</th>
+                    <th>Total Spent</th>
+                    <th>Logins</th>
+                  </tr>
+                </thead>
+                <tbody id="customers-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Reports Section -->
+        <div id="reports-section" class="content-section">
+            <p class="section-kicker">Business insights</p>
+            <div class="section-toolbar">
+              <div>
+                <h2 style="font-size:28px;font-weight:700;">Sales reports</h2>
+                <p style="color:#64748b;margin-top:6px;">Analyze order performance for a selected period.</p>
+              </div>
+              <button onclick="exportSalesReport()" class="btn btn-primary" type="button">
+                <i class="fas fa-file-csv"></i> Export report
+              </button>
+            </div>
+            <div class="toolbar-actions" style="margin-bottom:24px;">
+              <label style="font-size:12px;color:#64748b;">From
+                <input id="report-date-from" class="form-input date-input" type="date" onchange="renderSalesReport()" />
+              </label>
+              <label style="font-size:12px;color:#64748b;">To
+                <input id="report-date-to" class="form-input date-input" type="date" onchange="renderSalesReport()" />
+              </label>
+              <select id="report-status" class="form-input compact-select" onchange="renderSalesReport()" aria-label="Filter report by order status">
+                <option value="all">All statuses</option>
+                <option value="pending">Pending</option>
+                <option value="processed">Processed</option>
+                <option value="shipped">Shipped</option>
+                <option value="delivered">Delivered</option>
+                <option value="cancelled">Cancelled</option>
+              </select>
+              <button onclick="clearReportFilters()" class="btn btn-secondary" type="button">Reset filters</button>
+            </div>
+            <div class="stats-grid">
+              <div class="stat-card">
+                <div class="stat-icon blue"><i class="fas fa-receipt"></i></div>
+                <div><div class="stat-value" id="report-order-count">0</div><div class="stat-label">Orders in period</div></div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon green"><i class="fas fa-coins"></i></div>
+                <div><div class="stat-value" id="report-revenue">0F</div><div class="stat-label">Revenue in period</div></div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon orange"><i class="fas fa-chart-simple"></i></div>
+                <div><div class="stat-value" id="report-average">0F</div><div class="stat-label">Average order value</div></div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon red"><i class="fas fa-box-open"></i></div>
+                <div><div class="stat-value" id="report-units">0</div><div class="stat-label">Items sold</div></div>
+              </div>
+            </div>
+            <div class="dashboard-detail-grid">
+              <div class="panel-card">
+                <h3 style="font-size:18px;font-weight:700;margin-bottom:12px;">Order status</h3>
+                <div id="report-status-breakdown"></div>
+              </div>
+              <div class="panel-card">
+                <h3 style="font-size:18px;font-weight:700;margin-bottom:12px;">Best-selling products</h3>
+                <div class="table-responsive">
+                  <table class="orders-table">
+                    <thead><tr><th>Product</th><th>Units</th><th>Item revenue</th></tr></thead>
+                    <tbody id="report-products-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Order Detail Modal -->
+    <div
+      id="order-modal"
+      class="modal-overlay"
+      onclick="if (event.target === this) closeOrderModal();"
+    >
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 style="font-size: 22px; font-weight: 700" id="modal-title">
+            Order Details
+          </h3>
+          <button onclick="closeOrderModal()" class="modal-close">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div class="modal-body" id="modal-body">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Firebase & Admin Scripts -->
+    <script type="module">
+      import { auth } from "./JS/firebase.js";
+      import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-auth.js";
+
+      onAuthStateChanged(auth, (user) => {
+        if (!user) {
+          window.location.href = "admin-login.html";
+          return;
+        }
+        document.getElementById("user-name").textContent =
+          user.email || "Admin";
+      });
+    </script>
+    <script type="module" src="./JS/admin-auth.js"></script>
+    <script type="module" src="./JS/admin.js"></script>
+
+  </body>
+</html>
+

@@ -1,0 +1,36 @@
+{
+  "name": "Oncase - Coques pour iPhone et Posters haut de gamme",
+  "short_name": "Oncase",
+  "description": "Boutique en ligne pour coques iPhone et accessoires",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#e2171f",
+  "theme_color_light": "#e2171f",
+  "theme_color_dark": "#e23232",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "IMG/oncase-nav-logo.png",
+      "sizes": "192x192 512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "IMG/oncase-nav-logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "IMG/oncase-nav-logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "categories": ["shopping", "retail"],
+  "lang": "fr-FR",
+  "dir": "ltr",
+  "prefer_related_applications": false
+}
