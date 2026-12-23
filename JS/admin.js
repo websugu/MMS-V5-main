@@ -38,8 +38,6 @@ let currentTab = 'dashboard';
 let modelCount = 0;
 let colorCount = 0;
 let currentOrderFilter = 'all';
-let selectedOrderIds = new Set();
-let visibleOrderIds = [];
 let lastModelValue = '';
 let lastColorValue = '';
 
@@ -323,11 +321,6 @@ function csvEscape(value) {
   return `"${text.replace(/"/g, '""')}"`;
 }
 
-function escapeHtml(value) {
-  const escaped = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
-  return String(value ?? '').replace(/[&<>"']/g, character => escaped[character]);
-}
-
 function downloadCsv(filename, rows) {
   const csv = rows.map(row => row.map(csvEscape).join(',')).join('\r\n');
   const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
@@ -460,15 +453,8 @@ if (productSearch) {
 // LOAD ORDERS - ALL USERS ORDERS
 async function loadOrders() {
   try {
-    const ordersTbody = document.getElementById('orders-tbody');
-    if (ordersTbody) {
-      ordersTbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:48px;color:#94a3b8;"><div class="loading"><div class="spinner"></div>Loading Orders...</div></td></tr>';
-    } else {
-      ordersContainer.innerHTML = '<div class="loading"><div class="spinner"></div>Loading Orders...</div>';
-    }
-    selectedOrderIds.clear();
-    visibleOrderIds = [];
-    updateOrderSelectionControls();
+    ordersContainer.innerHTML = '<div class="loading"><div class="spinner"></div>Loading Orders...</div>';
+    
     allOrders = [];
     
     // Read global orders collection
@@ -485,35 +471,35 @@ async function loadOrders() {
     allOrders.sort((a, b) => getTimestampMs(b.timestamp) - getTimestampMs(a.timestamp));
     
     if (allOrders.length === 0) {
-      if (ordersTbody) {
-        ordersTbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:60px;color:#94a3b8;"><i class="fas fa-inbox" style="font-size:48px;margin-bottom:16px;"></i><h3>No orders found</h3><p>Customer orders will appear here.</p></td></tr>';
-      } else {
-        ordersContainer.innerHTML = '<div style="text-align:center;padding:80px;color:#94a3b8;"><i class="fas fa-inbox" style="font-size:64px;margin-bottom:20px;"></i><h3>No Orders Found</h3><p>Customer orders will appear here.</p></div>';
-      }
+      ordersContainer.innerHTML = `
+        <div style="text-align: center; padding: 80px; color: #94a3b8;">
+          <i class="fas fa-inbox" style="font-size: 64px; margin-bottom: 20px;"></i>
+          <h3>No Orders Found</h3>
+          <p>Customer orders will appear here.</p>
+          <button onclick="loadOrders()" style="margin-top: 16px; padding: 12px 24px; background: #3b82f6; color: white; border: none; border-radius: 8px; cursor: pointer;">
+            Retry
+          </button>
+        </div>
+      `;
       const countBadge = document.getElementById("orders-count");
       if (countBadge) countBadge.textContent = "";
       return;
     }
     
-    applyOrderFilters();
+    displayOrders(allOrders);
   } catch (error) {
     console.error("Orders error:", error);
     let msg = error.message || "Unknown error";
     if (msg.toLowerCase().includes("permission")) {
       msg += " — Please ensure the admin user has 'role: admin' in Firestore and the security rules allow admin reads.";
     }
-    const ordersTbody = document.getElementById('orders-tbody');
-    if (ordersTbody) {
-      const errorCell = document.createElement('td');
-      errorCell.colSpan = 8;
-      errorCell.style.cssText = 'text-align:center;padding:40px;color:#ef4444;';
-      errorCell.textContent = `Orders failed: ${msg}`;
-      const errorRow = document.createElement('tr');
-      errorRow.appendChild(errorCell);
-      ordersTbody.replaceChildren(errorRow);
-    } else {
-      ordersContainer.textContent = `Orders failed: ${msg}`;
-    }
+    ordersContainer.innerHTML = `<div style="text-align: center; padding: 40px; color: #ef4444;">
+      <i class="fas fa-exclamation-circle" style="font-size: 32px; margin-bottom: 12px;"></i>
+      <div>Orders failed: ${msg}</div>
+      <button onclick="loadOrders()" style="margin-top: 16px; padding: 12px 24px; background: #3b82f6; color: white; border: none; border-radius: 8px; cursor: pointer;">
+        Retry
+      </button>
+    </div>`;
   }
 }
 
@@ -540,8 +526,6 @@ function formatOrderDate(timestamp) {
 
 // Display orders helper - Table rows (fallback to cards if table not ready)
 function displayOrders(orders) {
-  visibleOrderIds = orders.map(order => order.id);
-  updateOrderSelectionControls();
   // Update sidebar NEW badge count (pending orders)
   const pendingCount = allOrders.filter(o => (o.status || 'pending') === 'pending').length;
   const ordersCountBadge = document.getElementById('orders-count');
@@ -557,7 +541,7 @@ function displayOrders(orders) {
     if (orders.length === 0) {
       tbody.innerHTML = `
         <tr>
-          <td colspan="8" style="text-align: center; padding: 60px; color: #94a3b8;">
+          <td colspan="7" style="text-align: center; padding: 60px; color: #94a3b8;">
             <i class="fas fa-search" style="font-size: 48px; margin-bottom: 16px;"></i>
             <h3>No orders found</h3>
             <p>Try a different search term</p>
@@ -589,7 +573,6 @@ function displayOrders(orders) {
 
       const row = document.createElement('tr');
       row.innerHTML = `
-        <td><input type="checkbox" class="order-select-checkbox" data-order-id="${encodeURIComponent(orderId)}" aria-label="Select order ${shortId}" ${selectedOrderIds.has(orderId) ? 'checked' : ''} onchange="toggleOrderSelection(this.dataset.orderId, this.checked)" /></td>
         <td>
           <strong>#${shortId}</strong>
           ${isNew ? `<span style="background: #ef4444; color: white; padding: 2px 8px; border-radius: 12px; font-size: 10px; font-weight: 700; margin-left: 6px; text-transform: uppercase;">NEW</span>` : ''}
@@ -690,7 +673,18 @@ function displayOrders(orders) {
 // 🔎 Order Search
 if (orderSearch) {
   orderSearch.addEventListener("input", (e) => {
-    applyOrderFilters();
+    const term = e.target.value.trim().toLowerCase();
+    if (!term) {
+      displayOrders(allOrders);
+      return;
+    }
+    const filtered = allOrders.filter(order => {
+      const name = (order.name || '').toLowerCase();
+      const phone = (order.phone || '').toLowerCase();
+      const idShort = order.id.slice(-6).toLowerCase();
+      return name.includes(term) || phone.includes(term) || idShort.includes(term);
+    });
+    displayOrders(filtered);
   });
 }
 
@@ -836,150 +830,6 @@ if (customerSearch) {
 // Expose loadCustomers globally for inline onclick handlers
 window.loadCustomers = loadCustomers;
 
-async function loadInventory() {
-  const tbody = document.getElementById('inventory-tbody');
-  if (tbody) tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:48px;color:#94a3b8;">Loading inventory...</td></tr>';
-  try {
-    const snapshot = await getDocs(collection(db, 'products'));
-    allProducts = snapshot.docs.map(productDoc => ({
-      id: productDoc.id,
-      product: productDoc.data()
-    }));
-    renderInventory();
-  } catch (error) {
-    console.error('Inventory load failed:', error);
-    if (tbody) {
-      const cell = document.createElement('td');
-      cell.colSpan = 7;
-      cell.style.cssText = 'text-align:center;padding:40px;color:#ef4444;';
-      cell.textContent = `Inventory failed to load: ${error.message || 'Unknown error'}`;
-      const row = document.createElement('tr');
-      row.appendChild(cell);
-      tbody.replaceChildren(row);
-    }
-    showMessage('Inventory failed to load', 'error');
-  }
-}
-
-function renderInventory() {
-  const tbody = document.getElementById('inventory-tbody');
-  if (!tbody) return;
-  const lowCount = allProducts.filter(({ product }) => {
-    const stock = Number(product.stock ?? 0);
-    return stock > 0 && stock <= 5;
-  }).length;
-  const outCount = allProducts.filter(({ product }) => Number(product.stock ?? 0) <= 0).length;
-  const unitCount = allProducts.reduce((sum, { product }) => sum + Math.max(0, Number(product.stock) || 0), 0);
-  document.getElementById('inventory-sku-count').textContent = allProducts.length.toLocaleString('en-IN');
-  document.getElementById('inventory-unit-count').textContent = unitCount.toLocaleString('en-IN');
-  document.getElementById('inventory-low-count').textContent = lowCount.toLocaleString('en-IN');
-  document.getElementById('inventory-out-count').textContent = outCount.toLocaleString('en-IN');
-  const alertBadge = document.getElementById('inventory-alert-count');
-  if (alertBadge) {
-    const alertCount = lowCount + outCount;
-    alertBadge.textContent = alertCount ? String(alertCount) : '';
-    alertBadge.style.background = alertCount ? '#f59e0b' : '';
-  }
-
-  const term = (document.getElementById('inventory-search')?.value || '').trim().toLowerCase();
-  const filter = document.getElementById('inventory-filter')?.value || 'all';
-  const filtered = allProducts
-    .filter(({ product }) => {
-      const stock = Number(product.stock ?? 0);
-      if (filter === 'low' && (stock <= 0 || stock > 5)) return false;
-      if (filter === 'out' && stock > 0) return false;
-      if (filter === 'healthy' && stock <= 5) return false;
-      return !term || [product.name, product.sku, product.category]
-        .some(value => String(value || '').toLowerCase().includes(term));
-    })
-    .sort((a, b) => String(a.product.name || '').localeCompare(String(b.product.name || '')));
-
-  if (!filtered.length) {
-    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:56px;color:#94a3b8;">No products match this inventory filter.</td></tr>';
-    return;
-  }
-  tbody.innerHTML = filtered.map(({ id, product }) => {
-    const encodedId = encodeURIComponent(id).replace(/'/g, '%27');
-    const stock = Math.max(0, Number(product.stock) || 0);
-    const stockLabel = stock === 0 ? 'Out of stock' : stock <= 5 ? 'Low stock' : 'In stock';
-    const statusClass = stock === 0 ? 'status-cancelled' : stock <= 5 ? 'status-pending' : 'status-active';
-    return `
-      <tr>
-        <td><strong>${escapeHtml(product.name || 'Unnamed product')}</strong></td>
-        <td>${escapeHtml(product.sku || '—')}</td>
-        <td>${escapeHtml(product.category || '—')}</td>
-        <td>${(Number(product.price) || 0).toLocaleString('en-IN')}F</td>
-        <td>
-          <div style="display:flex;gap:6px;align-items:center;min-width:145px;">
-            <input id="inventory-stock-${encodedId}" class="form-input" type="number" min="0" step="1" value="${stock}" aria-label="Stock quantity" style="width:82px;padding:8px;" />
-            <button type="button" class="btn btn-secondary" style="padding:8px 10px;" onclick="adjustInventoryStock('${encodedId}', 5)" title="Add five units">+5</button>
-          </div>
-        </td>
-        <td><span class="status-badge ${statusClass}">${stockLabel}</span></td>
-        <td><button type="button" class="btn btn-primary" style="padding:8px 12px;" onclick="saveInventoryStock('${encodedId}')"><i class="fas fa-save"></i> Save</button></td>
-      </tr>
-    `;
-  }).join('');
-}
-
-window.loadInventory = loadInventory;
-window.renderInventory = renderInventory;
-
-window.adjustInventoryStock = function(encodedId, amount) {
-  const input = document.getElementById(`inventory-stock-${encodedId}`);
-  if (!input) return;
-  const current = Number(input.value);
-  if (!Number.isInteger(current) || current < 0) {
-    showMessage('Enter a valid non-negative whole number before adjusting stock', 'error');
-    return;
-  }
-  input.value = String(current + amount);
-};
-
-window.saveInventoryStock = async function(encodedId) {
-  const id = decodeURIComponent(encodedId);
-  const input = document.getElementById(`inventory-stock-${encodedId}`);
-  const stock = Number(input?.value);
-  if (!input || !Number.isInteger(stock) || stock < 0) {
-    showMessage('Stock must be a whole number of zero or more', 'error');
-    return;
-  }
-  const entry = allProducts.find(item => item.id === id);
-  if (!entry) {
-    showMessage('Product not found. Refresh inventory and try again.', 'error');
-    return;
-  }
-  try {
-    await updateDoc(doc(db, 'products', id), { stock, updatedAt: new Date() });
-    entry.product.stock = stock;
-    renderInventory();
-    showMessage(`${entry.product.name || 'Product'} stock updated`, 'success');
-  } catch (error) {
-    console.error('Stock update failed:', error);
-    showMessage(`Stock update failed: ${error.message || 'Unknown error'}`, 'error');
-  }
-};
-
-window.exportInventory = function() {
-  if (!allProducts.length) {
-    showMessage('No inventory to export', 'error');
-    return;
-  }
-  const rows = [['Product', 'SKU', 'Category', 'Price', 'Stock', 'Availability']];
-  allProducts.forEach(({ product }) => {
-    const stock = Number(product.stock ?? 0);
-    rows.push([
-      product.name || '',
-      product.sku || '',
-      product.category || '',
-      product.price || 0,
-      stock,
-      stock === 0 ? 'Out of stock' : stock <= 5 ? 'Low stock' : 'In stock'
-    ]);
-  });
-  downloadCsv(`inventory-${new Date().toISOString().slice(0, 10)}.csv`, rows);
-};
-
 // Tab switching
 window.showTab = function(tabName) {
   currentTab = tabName;
@@ -987,17 +837,12 @@ window.showTab = function(tabName) {
   document.querySelectorAll('.sidebar-item').forEach(item => item.classList.remove('active'));
 
   document.getElementById(tabName + '-section').classList.add('active');
-  const clickedItem = (typeof event !== 'undefined' && event?.currentTarget)
-    ? event.currentTarget
-    : Array.from(document.querySelectorAll('.sidebar-item')).find(item => item.getAttribute('onclick')?.includes(`'${tabName}'`));
-  if (clickedItem) clickedItem.classList.add('active');
+  event.target.classList.add('active');
 
   if (tabName === 'dashboard') loadDashboard();
   if (tabName === 'products') loadProducts();
   if (tabName === 'orders') loadOrders();
   if (tabName === 'customers') loadCustomers();
-  if (tabName === 'inventory') loadInventory();
-  if (tabName === 'reports') loadSalesReport();
 };
 
 
@@ -1013,9 +858,6 @@ async function loadDashboard() {
     const productsSnap = await getDocs(collection(db, "products"));
     const productCount = productsSnap.size;
     document.getElementById('dash-products').textContent = productCount;
-    const dashboardProducts = [];
-    productsSnap.forEach(docSnap => dashboardProducts.push({ id: docSnap.id, ...docSnap.data() }));
-    allProducts = dashboardProducts.map(product => ({ id: product.id, product }));
 
     // Fetch orders
     let orders = [];
@@ -1033,7 +875,6 @@ async function loadDashboard() {
         } catch (e) { /* skip */ }
       }
     }
-    allOrders = orders;
 
     const totalOrders = orders.length;
     const totalRevenue = orders.reduce((sum, o) => sum + (o.total || 0), 0);
@@ -1054,85 +895,6 @@ async function loadDashboard() {
     document.getElementById('dash-orders').textContent = totalOrders;
     document.getElementById('dash-revenue').textContent =totalRevenue.toLocaleString('en-IN') + 'F';
     document.getElementById('dash-pending').textContent = pendingCount;
-    const updatedEl = document.getElementById('dashboard-updated');
-    if (updatedEl) updatedEl.textContent = `Updated ${new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}`;
-
-    // 7-day sales chart
-    const chartContainer = document.getElementById('dash-sales-chart');
-    const chartDays = [];
-    const now = new Date();
-    let sevenDayRevenue = 0;
-    for (let offset = 6; offset >= 0; offset--) {
-      const date = new Date(now);
-      date.setHours(0, 0, 0, 0);
-      date.setDate(date.getDate() - offset);
-      const key = [
-        date.getFullYear(),
-        String(date.getMonth() + 1).padStart(2, '0'),
-        String(date.getDate()).padStart(2, '0')
-      ].join('-');
-      const revenue = orders
-        .filter(order => localDateKey(order.timestamp) === key)
-        .reduce((sum, order) => sum + (Number(order.total) || 0), 0);
-      sevenDayRevenue += revenue;
-      chartDays.push({ key, revenue, label: date.toLocaleDateString('en-IN', { weekday: 'short' }) });
-    }
-    const maxRevenue = Math.max(...chartDays.map(day => day.revenue), 1);
-    if (chartContainer) {
-      chartContainer.innerHTML = chartDays.map(day => {
-        const height = Math.max(4, Math.round((day.revenue / maxRevenue) * 150));
-        return `
-          <div class="chart-column" title="${day.revenue.toLocaleString('en-IN')}F">
-            <div class="chart-value">${day.revenue >= 1000 ? (day.revenue / 1000).toFixed(1) + 'k' : day.revenue}</div>
-            <div class="chart-bar" style="height:${height}px"></div>
-            <div class="chart-label">${day.label}</div>
-          </div>
-        `;
-      }).join('');
-    }
-    const periodTotal = document.getElementById('sales-period-total');
-    if (periodTotal) periodTotal.textContent = `${sevenDayRevenue.toLocaleString('en-IN')}F`;
-
-    // Low stock and top products
-    const lowStock = dashboardProducts
-      .filter(product => Number(product.stock ?? 0) <= 5)
-      .sort((a, b) => Number(a.stock ?? 0) - Number(b.stock ?? 0))
-      .slice(0, 5);
-    const productCounts = {};
-    orders.forEach(order => {
-      (order.items || []).forEach(item => {
-        const name = item.name || 'Unknown';
-        productCounts[name] = (productCounts[name] || 0) + (Number(item.quantity) || 1);
-      });
-    });
-    const topProducts = Object.entries(productCounts)
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, 3);
-    const lowStockContainer = document.getElementById('dash-low-stock');
-    if (lowStockContainer) {
-      const lowStockHtml = lowStock.length
-        ? lowStock.map(product => `
-            <div class="insight-row">
-              <div>
-                <strong>${product.name || 'Unnamed'}</strong>
-                <div style="font-size:11px;color:#94a3b8;">${product.sku || 'No SKU'}</div>
-              </div>
-              <span class="status-badge status-cancelled">${Number(product.stock ?? 0)} left</span>
-            </div>
-          `).join('')
-        : '<div class="insight-row"><span style="color:#059669;"><i class="fas fa-circle-check"></i> No low-stock products</span></div>';
-      const topHtml = topProducts.length
-        ? `<div style="margin-top:16px;padding-top:12px;border-top:1px solid #e2e8f0;">
-            <div style="font-size:12px;font-weight:700;color:#64748b;margin-bottom:4px;">TOP SELLING</div>
-            ${topProducts.map(([name, quantity]) => `
-              <div class="insight-row">
-                <span>${name}</span><strong>${quantity} sold</strong>
-              </div>
-            `).join('')}
-          </div>`
-        : '';
-      lowStockContainer.innerHTML = lowStockHtml + topHtml;
-    }
 
 
     // Recent orders (last 5) — sorted newest first using getTimestampMs
@@ -1193,219 +955,18 @@ async function loadDashboard() {
   }
 }
 
-window.loadDashboard = loadDashboard;
-
-function getSalesReportOrders() {
-  const dateFrom = document.getElementById('report-date-from')?.value || '';
-  const dateTo = document.getElementById('report-date-to')?.value || '';
-  const statusFilter = document.getElementById('report-status')?.value || 'all';
-  return allOrders.filter(order => {
-    const status = order.status || 'pending';
-    const dateKey = localDateKey(order.timestamp);
-    if (statusFilter !== 'all' && status !== statusFilter) return false;
-    if (dateFrom && dateKey && dateKey < dateFrom) return false;
-    if (dateTo && dateKey && dateKey > dateTo) return false;
-    return true;
-  });
-}
-
-function renderSalesReport() {
-  const reportOrders = getSalesReportOrders();
-  const revenueOrders = reportOrders.filter(order => (order.status || 'pending') !== 'cancelled');
-  const revenue = revenueOrders.reduce((sum, order) => sum + (Number(order.total) || 0), 0);
-  const unitsSold = revenueOrders.reduce((sum, order) => sum + (order.items || [])
-    .reduce((itemSum, item) => itemSum + (Number(item.quantity) || 1), 0), 0);
-  document.getElementById('report-order-count').textContent = reportOrders.length.toLocaleString('en-IN');
-  document.getElementById('report-revenue').textContent = `${revenue.toLocaleString('en-IN')}F`;
-  document.getElementById('report-average').textContent = `${(revenueOrders.length ? revenue / revenueOrders.length : 0).toLocaleString('en-IN', { maximumFractionDigits: 0 })}F`;
-  document.getElementById('report-units').textContent = unitsSold.toLocaleString('en-IN');
-
-  const statuses = ['pending', 'processed', 'shipped', 'delivered', 'cancelled'];
-  const statusCounts = statuses.reduce((counts, status) => {
-    counts[status] = reportOrders.filter(order => (order.status || 'pending') === status).length;
-    return counts;
-  }, {});
-  const statusContainer = document.getElementById('report-status-breakdown');
-  statusContainer.innerHTML = statuses.map(status => `
-    <div class="insight-row">
-      <span style="text-transform:capitalize;">${status}</span>
-      <strong>${statusCounts[status]}</strong>
-    </div>
-  `).join('');
-
-  const products = {};
-  revenueOrders.forEach(order => {
-    (order.items || []).forEach(item => {
-      const name = item.name || 'Unknown product';
-      const quantity = Number(item.quantity) || 1;
-      if (!products[name]) products[name] = { quantity: 0, revenue: 0 };
-      products[name].quantity += quantity;
-      products[name].revenue += (Number(item.price) || 0) * quantity;
-    });
-  });
-  const topProducts = Object.entries(products)
-    .sort((a, b) => b[1].quantity - a[1].quantity)
-    .slice(0, 10);
-  const productsBody = document.getElementById('report-products-tbody');
-  if (!topProducts.length) {
-    productsBody.innerHTML = '<tr><td colspan="3" style="text-align:center;padding:32px;color:#94a3b8;">No sales data for this period.</td></tr>';
-    return;
-  }
-  productsBody.innerHTML = topProducts.map(([name, data]) => `
-    <tr>
-      <td>${escapeHtml(name)}</td>
-      <td><strong>${data.quantity}</strong></td>
-      <td>${data.revenue.toLocaleString('en-IN')}F</td>
-    </tr>
-  `).join('');
-}
-
-async function loadSalesReport() {
-  await loadDashboard();
-  renderSalesReport();
-}
-
-window.renderSalesReport = renderSalesReport;
-window.clearReportFilters = function() {
-  document.getElementById('report-date-from').value = '';
-  document.getElementById('report-date-to').value = '';
-  document.getElementById('report-status').value = 'all';
-  renderSalesReport();
-};
-
-window.exportSalesReport = function() {
-  const orders = getSalesReportOrders();
-  const revenueOrders = orders.filter(order => (order.status || 'pending') !== 'cancelled');
-  const revenue = revenueOrders.reduce((sum, order) => sum + (Number(order.total) || 0), 0);
-  const rows = [
-    ['Sales report', new Date().toLocaleDateString('en-IN')],
-    ['Orders in period', orders.length],
-    ['Revenue (excluding cancelled orders)', revenue],
-    ['Average order value', revenueOrders.length ? Math.round(revenue / revenueOrders.length) : 0],
-    [],
-    ['Order ID', 'Date', 'Customer', 'Status', 'Total']
-  ];
-  orders.forEach(order => rows.push([
-    order.id,
-    formatOrderDate(order.timestamp),
-    order.name || '',
-    order.status || 'pending',
-    order.total || 0
-  ]));
-  downloadCsv(`sales-report-${new Date().toISOString().slice(0, 10)}.csv`, rows);
-};
-
 // ─── ORDER FILTERS ─────────────────────────────────────────
-function updateOrderSelectionControls() {
-  const count = document.getElementById('bulk-selected-count');
-  const applyButton = document.getElementById('bulk-order-apply');
-  const masterCheckbox = document.getElementById('select-visible-orders');
-  if (count) count.textContent = `${selectedOrderIds.size} selected`;
-  if (applyButton) applyButton.disabled = selectedOrderIds.size === 0;
-  if (masterCheckbox) {
-    const selectedVisible = visibleOrderIds.filter(id => selectedOrderIds.has(id)).length;
-    masterCheckbox.checked = visibleOrderIds.length > 0 && selectedVisible === visibleOrderIds.length;
-    masterCheckbox.indeterminate = selectedVisible > 0 && selectedVisible < visibleOrderIds.length;
-  }
-}
-
-window.toggleOrderSelection = function(encodedId, checked) {
-  const id = decodeURIComponent(encodedId);
-  if (checked) selectedOrderIds.add(id);
-  else selectedOrderIds.delete(id);
-  updateOrderSelectionControls();
-};
-
-window.toggleVisibleOrders = function(checked) {
-  visibleOrderIds.forEach(id => {
-    if (checked) selectedOrderIds.add(id);
-    else selectedOrderIds.delete(id);
-  });
-  document.querySelectorAll('.order-select-checkbox').forEach(checkbox => {
-    checkbox.checked = checked;
-  });
-  updateOrderSelectionControls();
-};
-
-window.clearOrderSelection = function() {
-  selectedOrderIds.clear();
-  document.querySelectorAll('.order-select-checkbox').forEach(checkbox => {
-    checkbox.checked = false;
-  });
-  updateOrderSelectionControls();
-};
-
-window.applyBulkOrderStatus = async function() {
-  const status = document.getElementById('bulk-order-status').value;
-  const allowedStatuses = ['processed', 'shipped', 'delivered', 'cancelled'];
-  const selectedIds = Array.from(selectedOrderIds);
-  if (!allowedStatuses.includes(status)) {
-    showMessage('Choose a valid order status first', 'error');
-    return;
-  }
-  if (!selectedIds.length) {
-    showMessage('Select at least one order', 'error');
-    return;
-  }
-  if (selectedIds.length > 500) {
-    showMessage('Select 500 orders or fewer per update', 'error');
-    return;
-  }
-  if (!confirm(`Update ${selectedIds.length} order(s) to ${status}?`)) return;
-
-  const applyButton = document.getElementById('bulk-order-apply');
-  applyButton.disabled = true;
-  try {
-    const batch = writeBatch(db);
-    selectedIds.forEach(id => batch.update(doc(db, 'orders', id), { status }));
-    await batch.commit();
-    window.clearOrderSelection();
-    await loadOrders();
-    showMessage(`${selectedIds.length} order(s) updated to ${status}`, 'success');
-    if (currentTab === 'dashboard') await loadDashboard();
-  } catch (error) {
-    console.error('Bulk order update failed:', error);
-    showMessage(`Bulk update failed: ${error.message || 'Unknown error'}`, 'error');
-    updateOrderSelectionControls();
-  }
-};
-
 window.filterOrders = function(status, btn) {
   currentOrderFilter = status;
   document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
-  applyOrderFilters();
-};
 
-window.applyOrderFilters = function() {
-  const term = (document.getElementById('order-search')?.value || '').trim().toLowerCase();
-  const dateFrom = document.getElementById('order-date-from')?.value || '';
-  const dateTo = document.getElementById('order-date-to')?.value || '';
-  const filtered = allOrders.filter(order => {
-    const status = order.status || 'pending';
-    if (currentOrderFilter !== 'all' && status !== currentOrderFilter) return false;
-    if (term) {
-      const haystack = [
-        order.name,
-        order.phone,
-        order.id,
-        order.payment,
-        order.status
-      ].map(value => String(value || '').toLowerCase()).join(' ');
-      if (!haystack.includes(term)) return false;
-    }
-    const dateKey = localDateKey(order.timestamp);
-    if (dateFrom && dateKey && dateKey < dateFrom) return false;
-    if (dateTo && dateKey && dateKey > dateTo) return false;
-    return true;
-  });
-  displayOrders(filtered);
-};
-
-window.clearOrderDates = function() {
-  document.getElementById('order-date-from').value = '';
-  document.getElementById('order-date-to').value = '';
-  applyOrderFilters();
+  if (status === 'all') {
+    displayOrders(allOrders);
+  } else {
+    const filtered = allOrders.filter(o => (o.status || 'pending') === status);
+    displayOrders(filtered);
+  }
 };
 
 // ─── ORDER DETAIL MODAL ────────────────────────────────────
@@ -1475,108 +1036,6 @@ window.showOrderModal = function(orderId) {
 
 window.closeOrderModal = function() {
   document.getElementById('order-modal').classList.remove('active');
-};
-
-window.applyProductFilters = function() {
-  const term = (document.getElementById('product-search')?.value || '').trim().toLowerCase();
-  const statusFilter = document.getElementById('product-status-filter')?.value || 'all';
-  const filtered = allProducts.filter(({ product }) => {
-    const status = product.status || 'active';
-    const stock = Number(product.stock ?? 0);
-    if (statusFilter === 'active' && status !== 'active') return false;
-    if (statusFilter === 'draft' && status !== 'draft') return false;
-    if (statusFilter === 'low-stock' && stock > 5) return false;
-    if (!term) return true;
-    return [
-      product.name,
-      product.category,
-      product.sku,
-      ...(product.tags || [])
-    ].some(value => String(value || '').toLowerCase().includes(term));
-  });
-  renderProductsAdmin(filtered);
-};
-
-window.exportOrders = function() {
-  const from = document.getElementById('order-date-from')?.value || '';
-  const to = document.getElementById('order-date-to')?.value || '';
-  const term = (document.getElementById('order-search')?.value || '').trim().toLowerCase();
-  const visible = allOrders.filter(order => {
-    if (currentOrderFilter !== 'all' && (order.status || 'pending') !== currentOrderFilter) return false;
-    const dateKey = localDateKey(order.timestamp);
-    if (from && dateKey && dateKey < from) return false;
-    if (to && dateKey && dateKey > to) return false;
-    if (term) {
-      const haystack = [order.name, order.phone, order.id, order.payment].map(v => String(v || '').toLowerCase()).join(' ');
-      if (!haystack.includes(term)) return false;
-    }
-    return true;
-  });
-  if (!visible.length) {
-    showMessage('No orders to export', 'error');
-    return;
-  }
-  const rows = [['Order ID', 'Date', 'Customer', 'Phone', 'Total', 'Status', 'Payment']];
-  visible.forEach(order => rows.push([
-    order.id,
-    formatOrderDate(order.timestamp),
-    order.name || '',
-    order.phone || '',
-    order.total || 0,
-    order.status || 'pending',
-    order.payment || 'Cash'
-  ]));
-  downloadCsv(`orders-${new Date().toISOString().slice(0, 10)}.csv`, rows);
-};
-
-window.exportProducts = function() {
-  if (!allProducts.length) {
-    showMessage('No products to export', 'error');
-    return;
-  }
-  const rows = [['Name', 'SKU', 'Category', 'Price', 'Stock', 'Status', 'Featured']];
-  allProducts.forEach(({ product }) => rows.push([
-    product.name || '',
-    product.sku || '',
-    product.category || '',
-    product.price || 0,
-    Number(product.stock ?? 0),
-    product.status || 'active',
-    product.featured ? 'Yes' : 'No'
-  ]));
-  downloadCsv(`products-${new Date().toISOString().slice(0, 10)}.csv`, rows);
-};
-
-window.exportCustomers = function() {
-  if (!allCustomers.length) {
-    showMessage('No customers to export', 'error');
-    return;
-  }
-  const rows = [['Name', 'Email', 'Phone', 'City', 'Country', 'Orders', 'Total Spent', 'Logins']];
-  allCustomers.forEach(customer => rows.push([
-    customer.name,
-    customer.email,
-    customer.phone,
-    customer.city,
-    customer.country,
-    customer.orderCount,
-    customer.totalSpent,
-    customer.loginCount
-  ]));
-  downloadCsv(`customers-${new Date().toISOString().slice(0, 10)}.csv`, rows);
-};
-
-window.exportDashboardReport = function() {
-  const totalRevenue = allOrders.reduce((sum, order) => sum + (Number(order.total) || 0), 0);
-  const pending = allOrders.filter(order => (order.status || 'pending') === 'pending').length;
-  downloadCsv(`admin-report-${new Date().toISOString().slice(0, 10)}.csv`, [
-    ['Metric', 'Value'],
-    ['Total products', allProducts.length],
-    ['Total orders', allOrders.length],
-    ['Pending orders', pending],
-    ['Total revenue', totalRevenue],
-    ['Total customers', allCustomers.length]
-  ]);
 };
 
 // DUPLICATE PRODUCT

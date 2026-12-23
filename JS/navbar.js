@@ -28,7 +28,7 @@ export async function renderNavbar() {
             <img src="IMG/oncase-nav-logo.png" width="150">
           </a>
 
-          <button class="nav-mobile-toggle" onclick="toggleMobileNav()" aria-label="Ouvrir le menu" aria-controls="nav-links" aria-expanded="false">
+          <button class="nav-mobile-toggle" onclick="toggleMobileNav()" aria-label="Menu">
             <i class="fas fa-bars"></i>
           </button>
 
@@ -109,7 +109,7 @@ export async function renderNavbar() {
           </div>
           
           <div> 
-            <button class="nav-mobile-toggle" onclick="toggleMobileNav()" aria-label="Ouvrir le menu" aria-controls="nav-links" aria-expanded="false">
+            <button class="nav-mobile-toggle" onclick="toggleMobileNav()" aria-label="Menu">
               <i class="fas fa-bars"></i>
             </button>
         </div>
@@ -127,13 +127,7 @@ function isActive(page) {
 window.toggleMobileNav = function() {
   const links = document.getElementById('nav-links');
   if (links) {
-    const isOpen = links.classList.toggle('open');
-    document.querySelectorAll('.nav-mobile-toggle').forEach(button => {
-      button.setAttribute('aria-expanded', String(isOpen));
-      button.setAttribute('aria-label', isOpen ? 'Fermer le menu' : 'Ouvrir le menu');
-      const icon = button.querySelector('i');
-      if (icon) icon.className = isOpen ? 'fas fa-xmark' : 'fas fa-bars';
-    });
+    links.classList.toggle('open');
   }
 };
 
@@ -143,25 +137,6 @@ document.addEventListener('click', (e) => {
   const toggle = document.querySelector('.nav-mobile-toggle');
   if (links && toggle && !links.contains(e.target) && !toggle.contains(e.target)) {
     links.classList.remove('open');
-    document.querySelectorAll('.nav-mobile-toggle').forEach(button => {
-      button.setAttribute('aria-expanded', 'false');
-      button.setAttribute('aria-label', 'Ouvrir le menu');
-      const icon = button.querySelector('i');
-      if (icon) icon.className = 'fas fa-bars';
-    });
-  }
-});
-
-document.addEventListener('click', (e) => {
-  if (e.target.closest('#nav-links .nav-link')) {
-    const links = document.getElementById('nav-links');
-    if (links) links.classList.remove('open');
-    document.querySelectorAll('.nav-mobile-toggle').forEach(button => {
-      button.setAttribute('aria-expanded', 'false');
-      button.setAttribute('aria-label', 'Ouvrir le menu');
-      const icon = button.querySelector('i');
-      if (icon) icon.className = 'fas fa-bars';
-    });
   }
 });
 

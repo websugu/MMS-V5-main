@@ -14,44 +14,12 @@ const form = document.getElementById("checkout-form");
 const summaryDiv = document.getElementById("order-summary");
 const toast = document.getElementById("toast");
 const toastMessage = document.getElementById("toast-message");
-const mobileActionBar = document.getElementById("mobile-action-bar");
-const paymentSelectionNote = document.getElementById("payment-selection-note");
 
 let orderTotal = 0;
 let isGuest = false;
 let cartItems = [];
 
 const WHATSAPP_NUMBER = "22370178486";
-
-function escapeHtml(value) {
-  const escaped = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
-  return String(value ?? '').replace(/[&<>"']/g, character => escaped[character]);
-}
-
-function updatePaymentSelection() {
-  const selectedPayment = document.querySelector("input[name='payment']:checked");
-  document.querySelectorAll(".payment-option").forEach((option) => {
-    const radio = option.querySelector("input[name='payment']");
-    option.classList.toggle("selected", radio === selectedPayment);
-  });
-  if (!paymentSelectionNote) return;
-
-  const messages = {
-    "orange-money": "Après validation, WhatsApp s'ouvrira pour transmettre les détails et convenir du règlement.",
-    wave: "Après validation, WhatsApp s'ouvrira pour transmettre les détails et convenir du règlement.",
-    cash: "Le paiement se fera à la réception de votre commande."
-  };
-  const message = selectedPayment
-    ? messages[selectedPayment.value] || "Mode de paiement sélectionné."
-    : "Choisissez un mode de paiement pour continuer.";
-  paymentSelectionNote.classList.toggle("has-selection", !!selectedPayment);
-  paymentSelectionNote.querySelector("span").textContent = message;
-}
-
-document.querySelectorAll("input[name='payment']").forEach((input) => {
-  input.addEventListener("change", updatePaymentSelection);
-});
-updatePaymentSelection();
 
 // 🌍 Detect current location and fill address fields
 const detectLocationBtn = document.getElementById("detect-location-btn");
@@ -212,10 +180,6 @@ function showToast(message, icon = "fa-check-circle") {
 // Skeleton loading
 function showSkeleton() {
   if (!summaryDiv) return;
-  if (mobileActionBar) {
-    mobileActionBar.hidden = true;
-    mobileActionBar.setAttribute("aria-hidden", "true");
-  }
   summaryDiv.innerHTML = `
     <div class="order-summary-card">
       <div class="skeleton" style="height: 24px; width: 60%; border-radius: 8px; margin-bottom: 20px;"></div>
@@ -311,87 +275,65 @@ async function loadGuestOrderSummary() {
 function renderSummary(items, total) {
   if (!summaryDiv) return;
 
-  const itemsHtml = items.map((item) => {
-    const variantHtml = [
-      item.selectedModel ? `<div class="summary-item-variant">Modèle : ${escapeHtml(item.selectedModel)}</div>` : '',
-      item.selectedColor ? `<div class="summary-item-variant">Couleur : ${escapeHtml(item.selectedColor)}</div>` : ''
-    ].filter(Boolean).join('');
-    const itemName = escapeHtml(item.name || "Produit");
-    const imageUrl = escapeHtml(item.imageUrl || "https://via.placeholder.com/56x56/e2e8f0/94a3b8?text=No+Img");
-    const quantity = Number(item.quantity) || 1;
-    const subtotal = Number(item.subtotal) || 0;
-    return `
+  let itemsHtml = "";
+  items.forEach((item) => {
+    let variantHtml = "";
+    if (item.selectedModel) variantHtml += `<div class="summary-item-variant">Model: ${item.selectedModel}</div>`;
+    if (item.selectedColor) variantHtml += `<div class="summary-item-variant">Color: ${item.selectedColor}</div>`;
+
+    itemsHtml += `
       <div class="summary-item">
-        <img src="${imageUrl}" alt="${itemName}" loading="lazy" onerror="this.src='https://via.placeholder.com/56x56/e2e8f0/94a3b8?text=No+Img'">
+        <img src="${item.imageUrl || "https://via.placeholder.com/56x56/e2e8f0/94a3b8?text=No+Img"}" alt="${item.name}" onerror="this.src='https://via.placeholder.com/56x56/e2e8f0/94a3b8?text=No+Img'">
         <div class="summary-item-info">
-          <div class="summary-item-name">${itemName} × ${quantity}</div>
+          <div class="summary-item-name">${item.name} × ${item.quantity}</div>
           ${variantHtml}
-          <div class="summary-item-price">${subtotal.toLocaleString("en-IN")}F</div>
+          <div class="summary-item-price">${item.subtotal.toLocaleString("en-IN")}F</div>
         </div>
       </div>
     `;
-  }).join('');
+  });
 
   const guestNotice = isGuest ? `
-    <div class="checkout-guest-notice">
-      <i class="fas fa-user" aria-hidden="true"></i>
-      <span>Commande invité — <a href="login.html">Connectez-vous</a> pour retrouver votre compte.</span>
+    <div style="background: #fef3c7; border: 1px solid #fbbf24; border-radius: 8px; padding: 10px 14px; margin-bottom: 14px; font-size: 0.85rem; color: #92400e;">
+      <i class="fas fa-user-secret"></i> Commande invité — <a href="login.html" style="color: #92400e; font-weight: 600; text-decoration: underline;">Créer un compte</a> pour suivre vos commandes.
     </div>
   ` : '';
-  const totalItems = items.reduce((count, item) => count + (Number(item.quantity) || 1), 0);
 
   summaryDiv.innerHTML = `
     <div class="order-summary-card">
-      <h2><i class="fas fa-receipt" aria-hidden="true"></i> Récapitulatif de commande</h2>
+      <h2>Votre commande</h2>
       ${guestNotice}
-      <div class="checkout-items">${itemsHtml}</div>
-      <div class="checkout-totals">
-        <div class="summary-row">
-          <span>Sous-total (${totalItems} article${totalItems !== 1 ? 's' : ''})</span>
-          <span>${total.toLocaleString("en-IN")}F</span>
-        </div>
-        <div class="summary-row">
-          <span>Livraison</span>
-          <span class="shipping-free">Gratuite</span>
-        </div>
-        <div class="summary-row total">
-          <span>Total à payer</span>
-          <span>${total.toLocaleString("en-IN")}F</span>
-        </div>
-      </div>
+      ${itemsHtml}
+      
       <button type="submit" form="checkout-form" class="place-order-btn">
-        <i class="fas fa-check"></i> Confirmer la commande
+        <i class="fas fa-lock"></i> Confirmer — ${total.toLocaleString("en-IN")}F
       </button>
-      <p class="order-whatsapp-note"><i class="fab fa-whatsapp" aria-hidden="true"></i><span>WhatsApp s'ouvrira après l'enregistrement de la commande pour transmettre les détails.</span></p>
     </div>
   `;
 
-  if (mobileActionBar) {
-    mobileActionBar.hidden = false;
-    mobileActionBar.setAttribute("aria-hidden", "false");
-  }
+  // 🆕 Update Mobile Action Bar with total price
   const subtotalPriceEl = document.getElementById("subtotal-price");
   const mobileBtnTextEl = document.getElementById("mobile-place-order-btn-text");
-  if (subtotalPriceEl) subtotalPriceEl.textContent = `${total.toLocaleString("en-IN")}F`;
-  if (mobileBtnTextEl) mobileBtnTextEl.textContent = "Confirmer la commande";
+  if (subtotalPriceEl) {
+    subtotalPriceEl.textContent = `${total.toLocaleString("en-IN")} FCFA`;
+  }
+  if (mobileBtnTextEl) {
+    mobileBtnTextEl.textContent = `Confirmer`;
+  }
 }
 
 function renderEmptyState() {
   if (!summaryDiv) return;
   summaryDiv.innerHTML = `
-    <div class="order-summary-card checkout-empty-card">
-      <i class="fas fa-shopping-basket" aria-hidden="true"></i>
-      <h3>Votre panier est vide.</h3>
-      <p>Ajoutez des produits avant de passer à la caisse.</p>
-      <a href="index.html">
+    <div class="order-summary-card" style="text-align: center; padding: 40px 24px;">
+      <i class="fas fa-shopping-basket" style="font-size: 48px; color: var(--border); margin-bottom: 16px;"></i>
+      <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 6px;">Votre panier est vide.</h3>
+      <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 20px;">Ajoutez des produits avant de passer à la caisse.</p>
+      <a href="index.html" style="display: inline-flex; align-items: center; gap: 8px; padding: 12px 24px; background: var(--primary); color: #fff; border-radius: var(--radius-sm); text-decoration: none; font-weight: 600;">
         <i class="fas fa-store"></i> Parcourir la boutique
       </a>
     </div>
   `;
-  if (mobileActionBar) {
-    mobileActionBar.hidden = true;
-    mobileActionBar.setAttribute("aria-hidden", "true");
-  }
 }
 
 // Form submission
@@ -561,25 +503,6 @@ form.addEventListener("submit", async (e) => {
 
     const ordersRef = collection(db, "orders");
     const orderRef = await addDoc(ordersRef, orderData);
-
-    if (isGuest) {
-      try {
-        sessionStorage.setItem("guestOrderConfirmation", JSON.stringify({
-          id: orderRef.id,
-          data: {
-            ...shipping,
-            payment,
-            items,
-            total: currentTotal,
-            status: "pending",
-            timestamp: new Date().toISOString()
-          }
-        }));
-      } catch (error) {
-        console.error("Could not save guest order confirmation:", error);
-        showToast(`Commande enregistrée. Conservez votre référence : ${orderRef.id}`, "fa-exclamation-circle");
-      }
-    }
 
     // Clear cart
     if (isGuest) {

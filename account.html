@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Mon compte - Oncase</title>
+  <title>My Account</title>
     <link rel="icon" href="IMG/favicon.png" sizes="any">
 
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -856,702 +856,6 @@ body {
     justify-content: center;
   }
 }
-
-:root {
-  --primary-dark: #b91c1c;
-  --primary-light: #fff1f2;
-}
-
-.page-header {
-  max-width: 1240px;
-  padding: 38px 24px 18px;
-}
-
-.page-header h1 {
-  font-size: clamp(1.7rem, 3vw, 2.2rem);
-}
-
-.main-container,
-.account-overview {
-  max-width: 1240px;
-}
-
-.account-overview {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px;
-  margin: 0 auto 22px;
-  padding: 0 24px;
-}
-
-.stat-card {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  gap: 14px;
-  padding: 18px;
-  border: 1px solid rgba(226,232,240,.9);
-  border-radius: 16px;
-  background: #fff;
-  box-shadow: 0 8px 24px rgba(15,23,42,.045);
-}
-
-.stat-icon {
-  display: grid;
-  width: 44px;
-  height: 44px;
-  flex: 0 0 44px;
-  place-items: center;
-  border-radius: 13px;
-  font-size: 1rem;
-}
-
-.stat-orders { background: #fff1f2; color: #e2171f; }
-.stat-spend { background: #eff6ff; color: #2563eb; }
-.stat-active { background: #fff7ed; color: #ea580c; }
-.stat-delivered { background: #ecfdf5; color: #059669; }
-
-.stat-card > div {
-  display: grid;
-  min-width: 0;
-  gap: 1px;
-}
-
-.stat-label {
-  color: var(--text-secondary);
-  font-size: .76rem;
-  font-weight: 600;
-}
-
-.stat-card strong {
-  overflow: hidden;
-  color: var(--text);
-  font-size: 1.25rem;
-  line-height: 1.35;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.stat-card small {
-  overflow: hidden;
-  color: var(--text-muted);
-  font-size: .7rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.main-container {
-  grid-template-columns: minmax(260px, 300px) minmax(0, 1fr);
-  gap: 20px;
-  padding: 0 24px 60px;
-}
-
-.profile-card,
-.orders-section {
-  border: 1px solid rgba(226,232,240,.9);
-  border-radius: 18px;
-  box-shadow: 0 12px 32px rgba(15,23,42,.055);
-}
-
-.profile-card {
-  padding: 26px 22px;
-}
-
-.profile-avatar {
-  width: 82px;
-  height: 82px;
-  margin-bottom: 15px;
-  box-shadow: 0 8px 20px rgba(226,23,31,.18);
-}
-
-.profile-name {
-  overflow-wrap: anywhere;
-}
-
-.profile-info-item {
-  gap: 9px;
-  padding: 11px 12px;
-}
-
-.orders-section {
-  min-width: 0;
-  padding: 24px;
-  overflow: visible;
-}
-
-.orders-header {
-  align-items: flex-start;
-  margin-bottom: 18px;
-  gap: 14px;
-}
-
-.orders-header h2 {
-  font-size: 1.15rem;
-}
-
-.orders-header p {
-  margin-top: 4px;
-  color: var(--text-secondary);
-  font-size: .82rem;
-}
-
-.orders-last-updated {
-  margin-top: 5px;
-  color: var(--text-muted);
-  font-size: .7rem;
-}
-
-.order-count {
-  flex: 0 0 auto;
-  padding: 6px 10px;
-  border-radius: 999px;
-  background: #f1f5f9;
-  color: #475569;
-  font-size: .76rem;
-  font-weight: 700;
-}
-
-.order-toolbar {
-  display: grid;
-  grid-template-columns: minmax(180px, 1fr) minmax(135px, auto) minmax(135px, auto) auto auto;
-  gap: 8px;
-  align-items: center;
-}
-
-.order-search,
-.toolbar-select {
-  position: relative;
-  display: flex;
-  min-width: 0;
-  align-items: center;
-}
-
-.order-search > i {
-  position: absolute;
-  left: 12px;
-  color: #94a3b8;
-  font-size: .83rem;
-  pointer-events: none;
-}
-
-.order-search input,
-.toolbar-select select {
-  width: 100%;
-  min-width: 0;
-  height: 42px;
-  padding: 0 12px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  outline: none;
-  background: #fff;
-  color: var(--text);
-  font: inherit;
-  font-size: .8rem;
-}
-
-.order-search input {
-  padding-left: 34px;
-}
-
-.order-search input:focus,
-.toolbar-select select:focus {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(226,23,31,.09);
-}
-
-.toolbar-button {
-  display: inline-flex;
-  height: 42px;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  padding: 0 11px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: #fff;
-  color: #475569;
-  font: inherit;
-  font-size: .78rem;
-  font-weight: 700;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: var(--transition);
-}
-
-.toolbar-button:hover {
-  border-color: #cbd5e1;
-  background: #f8fafc;
-  color: var(--text);
-}
-
-.toolbar-button:disabled {
-  cursor: wait;
-  opacity: .6;
-}
-
-.toolbar-primary {
-  border-color: var(--primary);
-  background: var(--primary);
-  color: #fff;
-}
-
-.toolbar-primary:hover {
-  border-color: var(--primary-dark);
-  background: var(--primary-dark);
-  color: #fff;
-}
-
-.orders-result-count {
-  min-height: 20px;
-  margin: 11px 0 8px;
-  color: var(--text-muted);
-  font-size: .76rem;
-}
-
-#orders-container,
-.orders-section {
-  max-width: 100%;
-  overflow: visible;
-}
-
-.order-list {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
-}
-
-.order-card {
-  display: grid;
-  width: 100%;
-  min-width: 0;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
-  padding: 16px;
-  border: 1px solid #e8edf4;
-  border-radius: 15px;
-  background: #fff;
-  transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
-}
-
-.order-card:hover {
-  transform: translateY(-1px);
-  border-color: #d7dee8;
-  box-shadow: 0 9px 22px rgba(15,23,42,.055);
-}
-
-.order-card-top,
-.order-card-footer {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-}
-
-.order-product {
-  display: flex;
-  min-width: 0;
-  flex: 1;
-  align-items: center;
-  gap: 12px;
-}
-
-.order-product-image,
-.order-product-placeholder {
-  display: grid;
-  width: 54px;
-  height: 54px;
-  flex: 0 0 54px;
-  place-items: center;
-  border-radius: 12px;
-  background: #f1f5f9;
-  color: #94a3b8;
-  object-fit: cover;
-}
-
-.order-product-copy {
-  min-width: 0;
-}
-
-.order-product-copy strong {
-  display: block;
-  overflow: hidden;
-  color: var(--text);
-  font-size: .9rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.order-product-copy span {
-  display: block;
-  margin-top: 3px;
-  color: var(--text-secondary);
-  font-size: .75rem;
-}
-
-.status-badge {
-  padding: 5px 10px;
-  flex: 0 0 auto;
-  border-radius: 999px;
-  font-size: .68rem;
-  letter-spacing: .02em;
-  white-space: nowrap;
-}
-
-.order-card-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 18px 30px;
-  padding-top: 13px;
-  border-top: 1px solid #eef2f7;
-}
-
-.order-meta-item {
-  display: grid;
-  gap: 2px;
-}
-
-.order-meta-item span {
-  color: var(--text-muted);
-  font-size: .72rem;
-}
-
-.order-meta-item strong {
-  color: var(--text);
-  font-size: .82rem;
-  font-weight: 650;
-}
-
-.order-card-footer {
-  justify-content: flex-end;
-  padding-top: 12px;
-  border-top: 1px solid #eef2f7;
-}
-
-.action-cell {
-  gap: 7px;
-}
-
-.btn-action {
-  min-height: 36px;
-  padding: 7px 11px;
-  border-radius: 9px;
-}
-
-.btn-view {
-  background: #fff1f2;
-  color: #be123c;
-}
-
-.btn-view:hover {
-  background: #ffe4e6;
-  color: #9f1239;
-}
-
-.empty-state {
-  padding: 42px 18px;
-  border: 1px dashed #cbd5e1;
-  border-radius: 14px;
-  background: #fbfcfe;
-}
-
-.empty-state i {
-  font-size: 40px;
-}
-
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-.modal {
-  border-radius: 20px;
-}
-
-.modal-close:focus-visible,
-.btn:focus-visible,
-.btn-action:focus-visible,
-.toolbar-button:focus-visible {
-  outline: 3px solid rgba(226,23,31,.3);
-  outline-offset: 2px;
-}
-
-.modal-section-title {
-  margin: 0 0 12px;
-  color: var(--text);
-  font-size: .95rem;
-}
-
-.modal-info-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  margin-bottom: 22px;
-}
-
-.modal-info-card {
-  min-width: 0;
-  padding: 14px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: #f8fafc;
-}
-
-.modal-info-card span {
-  display: block;
-  margin-bottom: 4px;
-  color: var(--text-secondary);
-  font-size: .74rem;
-}
-
-.modal-info-card strong {
-  color: var(--text);
-  font-size: .86rem;
-  overflow-wrap: anywhere;
-  white-space: pre-line;
-}
-
-.modal .timeline-item {
-  min-height: 50px;
-}
-
-@media (max-width: 1100px) {
-  .order-toolbar {
-    grid-template-columns: minmax(200px, 1fr) repeat(2, minmax(130px, auto));
-  }
-
-  .toolbar-button {
-    grid-row: 2;
-  }
-}
-
-@media (max-width: 900px) {
-  .account-overview {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .main-container {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .profile-card {
-    position: static;
-  }
-}
-
-@media (max-width: 768px) {
-  .nav-mobile-toggle {
-    display: flex;
-  }
-
-  .main-container {
-    padding-right: 16px;
-    padding-left: 16px;
-    gap: 16px;
-  }
-
-  .account-overview {
-    padding-right: 16px;
-    padding-left: 16px;
-  }
-
-  .orders-section {
-    padding: 20px;
-    overflow: visible;
-  }
-
-  #orders-container,
-  .orders-table-wrap {
-    overflow: visible;
-  }
-}
-
-@media (max-width: 560px) {
-  .nav-container {
-    gap: 8px;
-    padding-right: 12px;
-    padding-left: 12px;
-  }
-
-  .nav-logo img {
-    width: 104px;
-    height: auto;
-  }
-
-  .nav-profile {
-    gap: 4px;
-  }
-
-  .nav-profile .nav-avatar {
-    width: 30px;
-    height: 30px;
-  }
-
-  .nav-profile .nav-logout {
-    width: 32px;
-    height: 32px;
-  }
-
-  .nav-profile .nav-link {
-    padding: 8px;
-  }
-
-  .nav-profile .nav-mobile-toggle {
-    padding: 5px;
-    font-size: 1.05rem;
-  }
-
-  .page-header {
-    padding: 28px 16px 16px;
-  }
-
-  .account-overview {
-    gap: 9px;
-    margin-bottom: 16px;
-    padding: 0 12px;
-  }
-
-  .stat-card {
-    gap: 9px;
-    padding: 12px 10px;
-    border-radius: 13px;
-  }
-
-  .stat-icon {
-    width: 35px;
-    height: 35px;
-    flex-basis: 35px;
-    border-radius: 10px;
-    font-size: .85rem;
-  }
-
-  .stat-card strong {
-    font-size: 1.05rem;
-  }
-
-  .stat-label {
-    font-size: .68rem;
-  }
-
-  .stat-card small {
-    font-size: .61rem;
-  }
-
-  .main-container {
-    padding-right: 12px;
-    padding-left: 12px;
-  }
-
-  .orders-section {
-    padding: 16px 13px;
-  }
-
-  .orders-header {
-    align-items: flex-start;
-  }
-
-  .orders-header h2 {
-    font-size: 1rem;
-  }
-
-  .orders-header p {
-    max-width: 240px;
-    font-size: .76rem;
-  }
-
-  .order-count {
-    padding: 5px 8px;
-    font-size: .68rem;
-  }
-
-  .order-toolbar {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
-
-  .order-search {
-    grid-column: 1 / -1;
-  }
-
-  .toolbar-button {
-    grid-row: auto;
-    font-size: .73rem;
-  }
-
-  .order-card {
-    gap: 12px;
-    padding: 12px;
-  }
-
-  .order-card-top {
-    align-items: flex-start;
-    gap: 8px;
-  }
-
-  .order-product-image,
-  .order-product-placeholder {
-    width: 46px;
-    height: 46px;
-    flex-basis: 46px;
-  }
-
-  .order-product {
-    gap: 9px;
-  }
-
-  .order-product-copy strong {
-    max-width: 175px;
-    font-size: .82rem;
-  }
-
-  .order-product-copy span {
-    font-size: .69rem;
-  }
-
-  .order-card-meta {
-    gap: 10px 20px;
-  }
-
-  .order-card-footer {
-    justify-content: stretch;
-  }
-
-  .order-card-footer .action-cell {
-    width: 100%;
-    flex-direction: row;
-  }
-
-  .order-card-footer .btn-action {
-    flex: 1;
-    min-width: 0;
-    justify-content: center;
-    padding: 7px 6px;
-    white-space: nowrap;
-  }
-
-  .modal {
-    padding: 20px 16px;
-  }
-
-  .modal-info-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    scroll-behavior: auto !important;
-    animation-duration: .01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: .01ms !important;
-  }
-}
 </style>
 
 <body>
@@ -1560,36 +864,17 @@ body {
 
 <!-- Page Header -->
 <div class="page-header">
-  <h1>Mon espace client</h1>
-  <p id="account-welcome">Gérez votre profil et gardez un œil sur vos commandes.</p>
+  <h1>Mon Compte</h1>
+  <p>Gérez votre profil et suivez vos commandes.</p>
 </div>
-
-<section class="account-overview" aria-label="Vue d'ensemble de votre compte">
-  <article class="stat-card">
-    <span class="stat-icon stat-orders"><i class="fas fa-receipt" aria-hidden="true"></i></span>
-    <div><span class="stat-label">Commandes</span><strong id="stat-total-orders">—</strong><small>Au total</small></div>
-  </article>
-  <article class="stat-card">
-    <span class="stat-icon stat-spend"><i class="fas fa-wallet" aria-hidden="true"></i></span>
-    <div><span class="stat-label">Achats confirmés</span><strong id="stat-total-spend">—</strong><small>Hors commandes annulées</small></div>
-  </article>
-  <article class="stat-card">
-    <span class="stat-icon stat-active"><i class="fas fa-truck-fast" aria-hidden="true"></i></span>
-    <div><span class="stat-label">En cours</span><strong id="stat-active-orders">—</strong><small>À suivre</small></div>
-  </article>
-  <article class="stat-card">
-    <span class="stat-icon stat-delivered"><i class="fas fa-circle-check" aria-hidden="true"></i></span>
-    <div><span class="stat-label">Livrées</span><strong id="stat-delivered-orders">—</strong><small>Commandes terminées</small></div>
-  </article>
-</section>
 
 <!-- Main -->
 <div class="main-container">
   <!-- Profile -->
   <div class="profile-card">
     <div class="profile-avatar" id="profile-avatar">U</div>
-    <div class="profile-name" id="profile-name">Chargement…</div>
-    <div class="profile-email" id="profile-email">Chargement…</div>
+    <div class="profile-name" id="profile-name">Loading...</div>
+    <div class="profile-email" id="profile-email">Loading...</div>
 
     <!-- View Mode -->
     <div id="profile-view" style="display:block;">
@@ -1597,16 +882,16 @@ body {
       <div class="profile-info-list">
         <div class="profile-info-item">
           <i class="fas fa-phone"></i>
-          <span>Téléphone</span>
+          <span>Phone</span>
           <strong id="profile-phone">—</strong>
         </div>
         <div class="profile-info-item">
           <i class="fas fa-calendar"></i>
-          <span>Membre depuis</span>
+          <span>Relié</span>
           <strong id="profile-joined">—</strong>
         </div>
       </div>
-      <button type="button" class="btn btn-primary" onclick="toggleEdit()">
+      <button class="btn btn-primary" onclick="toggleEdit()">
         <i class="fas fa-edit"></i> Modifier
       </button>
     </div>
@@ -1614,18 +899,18 @@ body {
     <!-- Edit Mode -->
     <div id="profile-edit" class="edit-form">
       <div class="form-group">
-        <label for="edit-name">Nom et prénom</label>
-        <input type="text" id="edit-name" autocomplete="name" placeholder="Votre nom complet">
+        <label>Nom et prénom</label>
+        <input type="text" id="edit-name" placeholder="Your full name">
       </div>
       <div class="form-group">
-        <label for="edit-phone">Numéro de téléphone</label>
-        <input type="tel" id="edit-phone" autocomplete="tel" placeholder="Votre numéro de téléphone">
+        <label>Numéro de téléphone</label>
+        <input type="tel" id="edit-phone" placeholder="Your phone number">
       </div>
       <div class="form-actions">
-        <button type="button" class="btn btn-primary" onclick="saveProfile()">
+        <button class="btn btn-primary" onclick="saveProfile()">
           <i class="fas fa-save"></i> Sauvegarder
         </button>
-        <button type="button" class="btn btn-secondary" onclick="toggleEdit()">
+        <button class="btn btn-secondary" onclick="toggleEdit()">
           Annuler
         </button>
       </div>
@@ -1635,46 +920,9 @@ body {
   <!-- Orders -->
   <div class="orders-section">
     <div class="orders-header">
-      <div>
-        <h2><i class="fas fa-receipt" aria-hidden="true"></i> Historique des commandes</h2>
-        <p>Consultez les articles et le suivi de chaque commande.</p>
-        <p class="orders-last-updated" id="orders-last-updated"></p>
-      </div>
-      <span class="order-count" id="order-count">0 commande</span>
+      <h2><i class="fas fa-receipt"></i> Historique des commandes</h2>
+      <span class="order-count" id="order-count">0 article</span>
     </div>
-    <div class="order-toolbar">
-      <label class="order-search">
-        <i class="fas fa-search" aria-hidden="true"></i>
-        <input type="search" id="order-search" placeholder="Rechercher une commande ou un article" aria-label="Rechercher dans les commandes">
-      </label>
-      <label class="toolbar-select">
-        <span class="sr-only">Filtrer par statut</span>
-        <select id="order-status-filter" aria-label="Filtrer par statut">
-          <option value="all">Tous les statuts</option>
-          <option value="pending">En attente</option>
-          <option value="processed">En préparation</option>
-          <option value="shipped">Expédiée</option>
-          <option value="delivered">Livrée</option>
-          <option value="cancelled">Annulée</option>
-        </select>
-      </label>
-      <label class="toolbar-select">
-        <span class="sr-only">Trier les commandes</span>
-        <select id="order-sort" aria-label="Trier les commandes">
-          <option value="newest">Plus récentes</option>
-          <option value="oldest">Plus anciennes</option>
-          <option value="highest">Montant décroissant</option>
-          <option value="lowest">Montant croissant</option>
-        </select>
-      </label>
-      <button type="button" class="toolbar-button" id="refresh-orders-btn">
-        <i class="fas fa-rotate" aria-hidden="true"></i><span>Actualiser</span>
-      </button>
-      <button type="button" class="toolbar-button toolbar-primary" id="export-orders-btn">
-        <i class="fas fa-download" aria-hidden="true"></i><span>Exporter CSV</span>
-      </button>
-    </div>
-    <p class="orders-result-count" id="orders-result-count" aria-live="polite"></p>
     <div id="orders-container">
       <div class="skeleton" style="height: 200px;"></div>
     </div>
@@ -1682,19 +930,19 @@ body {
 </div>
 
 <!-- Modal -->
-<div id="order-modal" class="modal-overlay" aria-hidden="true">
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" tabindex="-1">
+<div id="order-modal" class="modal-overlay">
+  <div class="modal">
     <div class="modal-header">
-      <h2 id="modal-title"><i class="fas fa-box-open" aria-hidden="true"></i> Commande <span id="modal-order-id"></span></h2>
-      <button type="button" class="modal-close" onclick="closeModal()" aria-label="Fermer les détails"><i class="fas fa-times" aria-hidden="true"></i></button>
+      <h2><i class="fas fa-box-open"></i> Order #<span id="modal-order-id"></span></h2>
+      <button class="modal-close" onclick="closeModal()"><i class="fas fa-times"></i></button>
     </div>
     <div id="modal-content"></div>
   </div>
 </div>
 
 <!-- Toast -->
-<div id="toast" class="toast" role="status" aria-live="polite">
-  <i class="fas fa-check-circle" aria-hidden="true"></i>
+<div id="toast" class="toast">
+  <i class="fas fa-check-circle"></i>
   <span id="toast-message">Updated</span>
 </div>
 

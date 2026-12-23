@@ -1,13 +1,15 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
       <link rel="icon" href="IMG/favicon.png" sizes="any">
 
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Mon panier - Oncase</title>
+  <title>My Cart</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
 <style>
 * {
   margin: 0;
@@ -491,7 +493,7 @@ body {
   grid-column: 1 / -1;
 }
 
-.empty-cart > i {
+.empty-cart i {
   font-size: 72px;
   color: var(--border);
   margin-bottom: 20px;
@@ -668,6 +670,9 @@ body {
   border-radius: var(--radius-sm);
   color:black;
 }
+#order-summary{
+  display: none;
+}
   .cart-wrapper {
     padding-bottom: 110px;
   }
@@ -748,249 +753,7 @@ body {
     margin-left: auto;
   }
 }
-
-.page-header {
-  max-width: 1180px;
-  padding: 38px 24px 24px;
-}
-.page-header h1 {
-  font-size: clamp(1.7rem, 3vw, 2.25rem);
-}
-.page-eyebrow {
-  margin-bottom:4px;
-  color:var(--primary);
-  font-size:.72rem;
-  font-weight:800;
-  letter-spacing:.12em;
-  text-transform:uppercase;
-}
-.header-continue-link {
-  display:inline-flex;
-  align-items:center;
-  gap:8px;
-  padding:10px 14px;
-  border:1px solid var(--border);
-  border-radius:12px;
-  background:#fff;
-  color:var(--text-secondary);
-  font-size:.88rem;
-  font-weight:650;
-  text-decoration:none;
-  transition:var(--transition);
-}
-.header-continue-link:hover { border-color:var(--primary); color:var(--primary); }
-.cart-wrapper {
-  max-width: 1180px;
-  grid-template-columns: minmax(0, 1fr) 350px;
-  gap: 28px;
-}
-.cart-item {
-  align-items: center;
-  padding: 20px;
-  border-radius: 18px;
-}
-.cart-item-image {
-  width: 112px;
-  height: 112px;
-  border-radius: 14px;
-}
-.cart-item-info { gap: 8px; }
-.cart-item-name { font-size: 1.02rem; }
-.cart-item-price { color: var(--text); }
-.cart-item-price span { margin-left: 7px; }
-.cart-item-actions {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 12px;
-}
-.cart-item-subtotal {
-  color: var(--primary);
-  font-size: 1.05rem;
-  font-weight: 800;
-  white-space: nowrap;
-}
-.cart-item-tools { display:flex; align-items:center; gap:7px; }
-.cart-item-tools button, .qty-btn {
-  min-width: 38px;
-  min-height: 38px;
-  border-radius: 10px;
-}
-.qty-btn:disabled { opacity:.45; cursor:not-allowed; }
-.qty-value { width:42px; height:38px; }
-.favorite-btn {
-  width:38px;
-  height:38px;
-  display:grid;
-  place-items:center;
-  border:1px solid var(--border);
-  border-radius:10px;
-  background:#fff;
-  color:var(--text-secondary);
-  cursor:pointer;
-  transition:var(--transition);
-}
-.favorite-btn:hover, .favorite-btn.active {
-  color:var(--primary);
-  border-color:#fecaca;
-  background:#fff1f2;
-}
-.order-summary {
-  border-radius:18px;
-  box-shadow:var(--shadow-lg);
-}
-.summary-actions {
-  display:grid;
-  gap:9px;
-  margin-top:12px;
-}
-.summary-secondary-btn {
-  width:100%;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  gap:8px;
-  padding:11px 14px;
-  border:1px solid var(--border);
-  border-radius:var(--radius-sm);
-  background:#fff;
-  color:var(--text-secondary);
-  font:inherit;
-  font-size:.88rem;
-  font-weight:650;
-  cursor:pointer;
-  transition:var(--transition);
-}
-.summary-secondary-btn:hover { border-color:var(--primary); color:var(--primary); }
-.summary-secondary-btn.danger:hover { border-color:#fecaca; color:#dc2626; background:#fff7f7; }
-.guest-notice {
-  display:flex;
-  align-items:flex-start;
-  gap:9px;
-  padding:12px;
-  margin-bottom:16px;
-  border:1px solid #fde68a;
-  border-radius:12px;
-  background:#fffbeb;
-  color:#854d0e;
-  font-size:.82rem;
-}
-.guest-notice i { margin-top:3px; }
-.empty-cart {
-  padding:72px 24px;
-  border:1px solid var(--border);
-  border-radius:20px;
-  background:var(--surface);
-  box-shadow:var(--shadow);
-}
-.empty-cart > i {
-  display:inline-grid;
-  width:82px;
-  height:82px;
-  place-items:center;
-  margin-bottom:18px;
-  border-radius:50%;
-  background:#fff1f2;
-  color:var(--primary);
-  font-size:32px;
-}
-.empty-cart p { max-width:420px; margin:0 auto 24px; }
-.cart-error {
-  padding:32px;
-  border:1px solid #fecaca;
-  border-radius:16px;
-  background:#fff;
-  color:#991b1b;
-}
-.mobile-cart-total {
-  display:flex;
-  flex-direction:column;
-  justify-content:center;
-  min-width:110px;
-  line-height:1.2;
-}
-.mobile-cart-total small { color:var(--text-secondary); font-size:.72rem; }
-.mobile-cart-total strong { color:var(--text); font-size:1.05rem; }
-.mobile-cart-total span { color:var(--text-muted); font-size:.68rem; }
-.mobile-action-bar[hidden] { display:none !important; }
-.toast { max-width:calc(100vw - 32px); }
-@media (max-width: 900px) {
-  .cart-wrapper { grid-template-columns:1fr; }
-  .order-summary { position:relative; top:auto; }
-}
-@media (max-width: 768px) {
-  .nav-mobile-toggle { display:inline-flex; align-items:center; justify-content:center; }
-  .cart-wrapper { padding-bottom:112px; }
-  .mobile-action-bar {
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    gap:12px;
-    padding:10px 16px calc(10px + env(safe-area-inset-bottom));
-    box-shadow:0 -8px 26px rgba(15,23,42,.1);
-  }
-  .mobile-action-bar .checkout-mobile-btn {
-    width:auto;
-    min-width:0;
-    flex:1;
-    padding:13px 15px;
-    border-radius:12px;
-    font-size:.94rem;
-  }
-  .mobile-action-bar .back-btn {
-    width:46px;
-    height:46px;
-    flex:0 0 46px;
-    padding:0;
-    border:1px solid var(--border);
-    border-radius:12px;
-    background:#fff;
-    color:var(--text);
-    font-size:1rem;
-  }
-  .order-summary { margin-bottom:4px; }
-}
-@media (max-width: 560px) {
-  .page-header { padding:28px 16px 18px; }
-  .cart-wrapper { padding:0 14px 128px; gap:18px; }
-  .cart-item {
-    display:grid;
-    grid-template-columns:76px minmax(0,1fr) auto;
-    align-items:start;
-    gap:12px;
-    padding:14px;
-  }
-  .cart-item-image { width:76px; height:76px; }
-  .cart-item-info { grid-column:2 / 4; grid-row:1; }
-  .cart-item-name { padding-right:4px; font-size:.92rem; }
-  .cart-item-variant { gap:6px; font-size:.76rem; }
-  .cart-item-variant span { padding:3px 7px; }
-  .cart-item-price { margin-top:2px; font-size:.92rem; }
-  .cart-item-price span { display:block; margin:2px 0 0; font-size:.76rem; }
-  .cart-item-actions {
-    grid-column:1 / 4;
-    grid-row:2;
-    flex-direction:row;
-    align-items:center;
-    justify-content:space-between;
-    padding-top:10px;
-    border-top:1px solid var(--border);
-  }
-  .cart-item-subtotal { font-size:.98rem; }
-  .cart-item-tools { gap:6px; }
-  .cart-item-tools button, .qty-btn, .favorite-btn { min-width:36px; min-height:36px; }
-  .qty-value { width:36px; height:36px; }
-  .order-summary { padding:19px; }
-  .empty-cart { padding:52px 18px; }
-  .mobile-action-bar { padding-right:12px; padding-left:12px; }
-}
-@media (max-width: 360px) {
-  .mobile-cart-total { min-width:88px; }
-  .mobile-action-bar .checkout-mobile-btn { padding:12px 9px; font-size:.86rem; }
-}
 </style>
-
- </head>
 
 <body>
 
@@ -998,12 +761,8 @@ body {
 
 <!-- Page Header -->
 <div class="page-header">
-  <div>
-    <p class="page-eyebrow">Votre sélection</p>
-    <h1>Mon panier</h1>
-    <span id="cart-count" aria-live="polite">Chargement...</span>
-  </div>
-  <a class="header-continue-link" href="index.html"><i class="fas fa-arrow-left"></i> Continuer mes achats</a>
+  <h1>Mon panier d'achat</h1>
+  <span id="cart-count">Chargement...</span>
 </div>
 
 <!-- Cart Content -->
@@ -1013,15 +772,10 @@ body {
 </div>
 
 <!-- Mobile action bar -->
-<div class="mobile-action-bar" id="mobile-action-bar" hidden aria-hidden="true">
+<div class="mobile-action-bar" aria-hidden="true">
   <button class="back-btn" onclick="window.location='index.html'">
     <i class="fas fa-arrow-left"></i>
   </button>
-  <div class="mobile-cart-total" aria-live="polite">
-    <small>Total du panier</small>
-    <strong id="mobile-cart-total">0F</strong>
-    <span id="mobile-cart-count">0 article</span>
-  </div>
   <button class="checkout-mobile-btn" id="checkout-mobile-btn" onclick="checkout()" type="button">
     <span>Lancer la commande</span>
   </button>

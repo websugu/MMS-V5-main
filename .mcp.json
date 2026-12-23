@@ -1,0 +1,8 @@
+{
+	"mcpServers": {
+		"BLACKBOX AI Support": {
+			"type": "http",
+			"url": "https://docs.blackbox.chat/blackbox-ai-1/~gitbook/mcp"
+		}
+	}
+}

@@ -9,6 +9,7 @@ const urlsToCache = [
   './IMG/favicon.png',
   './IMG/store-logo-nav.png',
   './IMG/login-logo-2.png',
+  './IMG/b3.png',
   './JS/firebase.js',
   './JS/app.js',
   './JS/navbar.js'

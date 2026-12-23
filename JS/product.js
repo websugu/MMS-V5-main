@@ -16,7 +16,6 @@ const relatedGrid = document.getElementById("related-grid");
 
 let selectedModel = null;
 let selectedColor = null;
-let selectedQuantity = 1;
 let productData = null;
 let hasModels = false;
 let hasColors = false;
@@ -27,29 +26,6 @@ const id = params.get("id");
 // 🔧 CONFIG: Replace with your WhatsApp business number (with country code, no + or spaces)
 // Example: "223XXXXXXXX" for Mali (+223)
 const WHATSAPP_NUMBER = "22370178486"; // Your WhatsApp business number
-
-function escapeHtml(value) {
-  const escaped = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
-  return String(value ?? '').replace(/[&<>"']/g, character => escaped[character]);
-}
-
-function getFavoriteProductIds() {
-  try {
-    const stored = JSON.parse(localStorage.getItem('favoriteProducts') || '[]');
-    return new Set(Array.isArray(stored) ? stored.filter(value => typeof value === 'string') : []);
-  } catch (error) {
-    console.warn('Saved favorites could not be loaded:', error);
-    return new Set();
-  }
-}
-
-let favoriteProductIds = getFavoriteProductIds();
-
-function getTrackedStock() {
-  if (productData?.stock === undefined || productData?.stock === null) return null;
-  const stock = Number(productData.stock);
-  return Number.isFinite(stock) && stock >= 0 ? stock : null;
-}
 
 // Toast notification
 function showToast(message) {
@@ -104,10 +80,6 @@ async function loadProduct() {
     }
 
     productData = docSnap.data();
-    if (productData.status === 'draft') {
-      renderError("Produit indisponible", "Ce produit n'est pas disponible pour le moment.");
-      return;
-    }
     hasModels = !!(productData.models && productData.models.length > 0);
     hasColors = !!(productData.colors && productData.colors.length > 0);
 
@@ -119,7 +91,7 @@ async function loadProduct() {
 
   } catch (error) {
     console.error(error);
-    renderError("Impossible de charger le produit", error.message);
+    renderError("Failed to load", error.message);
   }
 }
 
@@ -134,7 +106,7 @@ async function loadRelatedProducts() {
     snapshot.forEach((docSnap) => {
       if (docSnap.id === id) return;
       const data = docSnap.data();
-      if (data.category === productData.category && data.status !== 'draft' && data.stock !== 0) {
+      if (data.category === productData.category) {
         related.push({ id: docSnap.id, ...data });
       }
     });
@@ -148,11 +120,11 @@ async function loadRelatedProducts() {
     shuffled.forEach((product) => {
       const card = document.createElement('a');
       card.className = 'related-card';
-      card.href = `product.html?id=${encodeURIComponent(product.id)}`;
+      card.href = `product.html?id=${product.id}`;
       card.innerHTML = `
-        <img src="${escapeHtml(product.imageUrl || '')}" alt="${escapeHtml(product.name || 'Produit')}" onerror="this.src='https://via.placeholder.com/300x300/e2e8f0/94a3b8?text=No+Image'">
+        <img src="${product.imageUrl}" alt="${product.name}" onerror="this.src='https://via.placeholder.com/300x300/e2e8f0/94a3b8?text=No+Image'">
         <div class="related-info">
-          <h4>${escapeHtml(product.name || 'Produit')}</h4>
+          <h4>${product.name}</h4>
           <div class="related-price">${Number(product.price).toLocaleString('en-IN')}F</div>
         </div>
       `;
@@ -167,17 +139,6 @@ async function loadRelatedProducts() {
 
 function renderProduct() {
   const { name, price, imageUrl, description, models, colors } = productData;
-  selectedQuantity = 1;
-  const safeName = escapeHtml(name || 'Produit');
-  const safeDescription = escapeHtml(description || '');
-  const safeImageUrl = escapeHtml(imageUrl || '');
-  const safeSku = escapeHtml(productData.sku || '');
-  const numericPrice = Number(price) || 0;
-  const comparePrice = Number(productData.comparePrice);
-  const hasDiscount = Number.isFinite(comparePrice) && comparePrice > numericPrice;
-  const stockQuantity = getTrackedStock();
-  const stockManaged = stockQuantity !== null;
-  const isOutOfStock = stockManaged && stockQuantity <= 0;
   const galleryUrls = Array.isArray(productData.galleryUrls) ? productData.galleryUrls : [];
   const allGalleryImages = [imageUrl, ...galleryUrls].filter(Boolean);
   // de-dup while preserving order
@@ -192,8 +153,8 @@ function renderProduct() {
 
 
   if (breadcrumbName) {
-    breadcrumbName.textContent = name || 'Produit';
-    document.title = `${name || 'Produit'} — Boutique`;
+    breadcrumbName.textContent = name;
+    document.title = `${name} — Boutique`;
   }
 
   // Debug log
@@ -204,7 +165,7 @@ function renderProduct() {
     <div class="product-detail-grid">
       <div class="product-image-section">
         <div class="product-image-wrapper" id="main-product-image-wrapper">
-          <img id="main-product-image" src="${safeImageUrl}" alt="${safeName}" onerror="this.src='https://via.placeholder.com/600x600/e2e8f0/94a3b8?text=No+Image'">
+          <img id="main-product-image" src="${imageUrl}" alt="${name}" onerror="this.src='https://via.placeholder.com/600x600/e2e8f0/94a3b8?text=No+Image'">
         </div>
         ${uniqueGalleryImages.length > 1 ? `
           <div id="product-thumbs" style="display:flex; gap:12px; margin-top:16px; flex-wrap:wrap;">
@@ -212,7 +173,7 @@ function renderProduct() {
               const isActive = idx === 0;
               return `
                 <button type="button" class="product-thumb-btn" data-index="${idx}" aria-label="View image ${idx + 1}" style="padding:0;border:none;background:transparent;cursor:pointer;">
-                  <img src="${escapeHtml(u)}" alt="thumb ${idx + 1}" onerror="this.src='https://via.placeholder.com/120x120/e2e8f0/94a3b8?text=No+Image'" 
+                  <img src="${u}" alt="thumb ${idx + 1}" onerror="this.src='https://via.placeholder.com/120x120/e2e8f0/94a3b8?text=No+Image'" 
                     style="width:72px;height:72px;object-fit:cover;border-radius:12px;border:${isActive ? '3px solid var(--primary)' : '2px solid var(--border)'};box-shadow: var(--shadow-sm);transition: var(--transition);">
                 </button>
               `;
@@ -222,30 +183,9 @@ function renderProduct() {
       </div>
 
       <div class="product-info-section">
-        <div class="product-heading-row">
-          <div>
-            <div class="product-kicker">${escapeHtml(productData.category || 'Collection')}</div>
-            <h1 class="product-title">${safeName}</h1>
-          </div>
-          <div class="product-details-actions">
-            <button type="button" id="product-favorite-btn" class="icon-action" aria-label="Ajouter aux favoris" aria-pressed="false" title="Ajouter aux favoris">
-              <i class="far fa-heart" aria-hidden="true"></i>
-            </button>
-            <button type="button" id="product-share-btn" class="icon-action" aria-label="Partager le produit" title="Partager le produit">
-              <i class="fas fa-share-nodes" aria-hidden="true"></i>
-            </button>
-          </div>
-        </div>
-        <div class="product-detail-meta">
-          ${safeSku ? `<span class="meta-pill"><i class="fas fa-barcode"></i> ${safeSku}</span>` : ''}
-          ${stockManaged ? `<span class="meta-pill ${isOutOfStock ? 'stock-out' : stockQuantity <= 5 ? 'stock-low' : 'stock-in'}"><i class="fas ${isOutOfStock ? 'fa-circle-xmark' : 'fa-circle-check'}"></i> ${isOutOfStock ? 'Rupture de stock' : stockQuantity <= 5 ? `${stockQuantity} en stock` : 'En stock'}</span>` : '<span class="meta-pill stock-in"><i class="fas fa-circle-check"></i> Disponible</span>'}
-          ${productData.featured ? '<span class="meta-pill"><i class="fas fa-star"></i> À la une</span>' : ''}
-        </div>
-        <div class="product-price-line">
-          <div class="product-price-large">${numericPrice.toLocaleString('en-IN')}F</div>
-          ${hasDiscount ? `<span class="product-price-compare">${comparePrice.toLocaleString('en-IN')}F</span><span class="discount-pill">-${Math.round((1 - numericPrice / comparePrice) * 100)}%</span>` : ''}
-        </div>
-        ${safeDescription ? `<p class="product-description">${safeDescription}</p>` : ''}
+        <h1 class="product-title">${name}</h1>
+        <div class="product-price-large">${parseFloat(price).toLocaleString('en-IN')}F</div>
+        ${description ? `<p class="product-description">${description}</p>` : ''}
 
 ${hasModels ? `
           <div class="variant-section active">
@@ -269,28 +209,15 @@ ${hasColors ? `
           <div id="selected-details"></div>
         </div>
 
-        <div class="quantity-control">
-          <label class="quantity-label" for="product-quantity">Quantité</label>
-          <div class="quantity-stepper">
-            <button id="quantity-decrease" type="button" aria-label="Diminuer la quantité"><i class="fas fa-minus"></i></button>
-            <input id="product-quantity" type="number" min="1" ${stockManaged ? `max="${stockQuantity}"` : ''} value="1" inputmode="numeric" aria-label="Quantité du produit" ${isOutOfStock ? 'disabled' : ''}>
-            <button id="quantity-increase" type="button" aria-label="Augmenter la quantité" ${isOutOfStock || (stockManaged && stockQuantity <= 1) ? 'disabled' : ''}><i class="fas fa-plus"></i></button>
-          </div>
-        </div>
-
         <div class="action-buttons">
-          <button id="add-to-cart-btn" class="btn btn-primary" ${hasModels || hasColors || isOutOfStock ? 'disabled' : ''}>
+          <button id="add-to-cart-btn" class="btn btn-primary" ${hasModels || hasColors ? 'disabled' : ''}>
             <i class="fas fa-cart-plus"></i>
-            <span>${isOutOfStock ? 'Épuisé' : hasModels ? 'Choisir un modèle' : hasColors ? 'Choisir une couleur' : 'Ajouter au panier'}</span>
+            <span>${hasModels ? 'Select a model' : hasColors ? 'Select a color' : 'Ajouter au panier'}</span>
           </button>
-          <button id="buy-now-btn" class="btn btn-accent" ${hasModels || hasColors || isOutOfStock ? 'disabled' : ''}>
+          <button id="buy-now-btn" class="btn btn-accent" ${hasModels || hasColors ? 'disabled' : ''}>
             <i class="fas fa-bolt"></i>
-            <span>${isOutOfStock ? 'Indisponible' : hasModels ? 'Choisir un modèle' : hasColors ? 'Choisir une couleur' : 'Acheter maintenant'}</span>
+            <span>${hasModels ? 'Select a model' : hasColors ? 'Select a color' : 'Acheter maintenant'}</span>
           </button>
-        </div>
-        <div class="product-trust-row">
-          <div class="product-trust-item"><i class="fas fa-wallet"></i><span>Options de paiement</span></div>
-          <div class="product-trust-item"><i class="fab fa-whatsapp"></i><span>Assistance WhatsApp</span></div>
         </div>
       </div>
     </div>
@@ -351,8 +278,8 @@ function renderError(title, message) {
   container.innerHTML = `
     <div class="error-state">
       <i class="fas fa-box-open"></i>
-      <h2>${escapeHtml(title)}</h2>
-      <p>${escapeHtml(message)}</p>
+      <h2>${title}</h2>
+      <p>${message}</p>
       <a href="index.html"><i class="fas fa-arrow-left"></i> Retour à la boutique</a>
     </div>
   `;
@@ -572,7 +499,7 @@ function setupEventListeners() {
               <i class="fas fa-chevron-left"></i>
             </button>
 
-            <img id="gallery-modal-main-img" src="${escapeHtml(uniqueGalleryImages[startIndex] || productData.imageUrl)}" alt="Gallery image">
+            <img id="gallery-modal-main-img" src="${uniqueGalleryImages[startIndex] || productData.imageUrl}" alt="Gallery image">
 
             <button class="gallery-modal-nav right" id="gallery-modal-next" aria-label="Next photo">
               <i class="fas fa-chevron-right"></i>
@@ -591,7 +518,7 @@ function setupEventListeners() {
         const active = idx === startIndex ? 'active' : '';
         return `
           <button class="gallery-modal-thumb ${active}" data-index="${idx}" aria-label="Open photo ${idx + 1}" type="button">
-            <img src="${escapeHtml(u)}" alt="Photo ${idx + 1}" onerror="this.src='https://via.placeholder.com/120x120/e2e8f0/94a3b8?text=No+Image'">
+            <img src="${u}" alt="Photo ${idx + 1}" onerror="this.src='https://via.placeholder.com/120x120/e2e8f0/94a3b8?text=No+Image'">
           </button>
         `;
       }).join('');
@@ -726,91 +653,10 @@ function setupEventListeners() {
   const mobileBuyBtn = document.getElementById('mobile-buy-now-btn');
   if (mobileBuyBtn) mobileBuyBtn.addEventListener('click', window.buyNow);
 
-  const quantityInput = document.getElementById('product-quantity');
-  document.getElementById('quantity-decrease')?.addEventListener('click', () => {
-    updateQuantity(selectedQuantity - 1);
-  });
-  document.getElementById('quantity-increase')?.addEventListener('click', () => {
-    updateQuantity(selectedQuantity + 1);
-  });
-  quantityInput?.addEventListener('change', () => updateQuantity(quantityInput.value));
-
-  document.getElementById('product-favorite-btn')?.addEventListener('click', toggleProductFavorite);
-  document.getElementById('product-share-btn')?.addEventListener('click', shareProduct);
-  syncFavoriteButton();
-  updateQuantity(1);
 }
 
 
 
-
-function updateQuantity(value) {
-  const quantityInput = document.getElementById('product-quantity');
-  if (!quantityInput) return;
-  const requested = Number(value);
-  const maxStock = getTrackedStock() ?? Infinity;
-  selectedQuantity = Math.max(1, Math.min(maxStock || 1, Number.isFinite(requested) ? Math.trunc(requested) : 1));
-  quantityInput.value = String(selectedQuantity);
-  const decrease = document.getElementById('quantity-decrease');
-  const increase = document.getElementById('quantity-increase');
-  if (decrease) decrease.disabled = selectedQuantity <= 1 || maxStock <= 0;
-  if (increase) increase.disabled = selectedQuantity >= maxStock;
-  updateActionButtons();
-  updateWhatsAppButton();
-}
-
-function syncFavoriteButton() {
-  const button = document.getElementById('product-favorite-btn');
-  if (!button || !id) return;
-  const isFavorite = favoriteProductIds.has(id);
-  button.classList.toggle('active', isFavorite);
-  button.setAttribute('aria-pressed', String(isFavorite));
-  button.setAttribute('aria-label', isFavorite ? 'Retirer des favoris' : 'Ajouter aux favoris');
-  button.title = isFavorite ? 'Retirer des favoris' : 'Ajouter aux favoris';
-  const icon = button.querySelector('i');
-  if (icon) icon.className = isFavorite ? 'fas fa-heart' : 'far fa-heart';
-}
-
-function toggleProductFavorite() {
-  if (!id) return;
-  if (favoriteProductIds.has(id)) favoriteProductIds.delete(id);
-  else favoriteProductIds.add(id);
-  try {
-    localStorage.setItem('favoriteProducts', JSON.stringify(Array.from(favoriteProductIds)));
-    syncFavoriteButton();
-    showToast(favoriteProductIds.has(id) ? 'Ajouté aux favoris' : 'Retiré des favoris');
-  } catch (error) {
-    console.error('Favorites could not be saved:', error);
-    showToast('Impossible de sauvegarder les favoris');
-  }
-}
-
-async function shareProduct() {
-  if (!productData) return;
-  const shareData = {
-    title: productData.name || 'Produit',
-    text: `Découvre ${productData.name || 'ce produit'} sur notre boutique.`,
-    url: window.location.href
-  };
-  if (navigator.share) {
-    try {
-      await navigator.share(shareData);
-    } catch (error) {
-      if (error.name !== 'AbortError') {
-        console.error('Product sharing failed:', error);
-        showToast('Le partage a échoué');
-      }
-    }
-    return;
-  }
-  try {
-    await navigator.clipboard.writeText(shareData.url);
-    showToast('Lien du produit copié');
-  } catch (error) {
-    console.error('Could not copy product link:', error);
-    showToast('Copie du lien indisponible sur cet appareil');
-  }
-}
 
 function updateSelectedInfo() {
   const info = document.getElementById('selected-info');
@@ -818,12 +664,12 @@ function updateSelectedInfo() {
 
   if (!info || !details) return;
 
-  const selections = [];
-  if (selectedModel) selections.push(`Modèle : ${selectedModel}`);
-  if (selectedColor) selections.push(`Couleur : ${selectedColor}`);
+  let text = [];
+  if (selectedModel) text.push(`<strong>Model:</strong> ${selectedModel}`);
+  if (selectedColor) text.push(`<strong>Color:</strong> ${selectedColor}`);
 
-  if (selections.length) {
-    details.textContent = selections.join(' · ');
+  if (text.length) {
+    details.innerHTML = text.join('<br>');
     info.classList.add('active');
   } else {
     info.classList.remove('active');
@@ -838,40 +684,36 @@ function updateActionButtons() {
 
   const missingModel = hasModels && !selectedModel;
   const missingColor = hasColors && !selectedColor;
-  const stock = getTrackedStock();
-  const isOutOfStock = stock !== null && (stock <= 0 || selectedQuantity > stock);
 
   let msg = '';
-  if (isOutOfStock) msg = 'Épuisé';
-  else if (missingModel && missingColor) msg = 'Choisissez les options';
-  else if (missingModel) msg = 'Choisir un modèle';
-  else if (missingColor) msg = 'Choisir une couleur';
-  else msg = 'Panier';
+  if (missingModel && missingColor) msg = 'Choisissez une Couler ou modèle ';
+  else if (missingModel) msg = 'Panier';
+  else if (missingColor) msg = 'Acheter';
 
   if (addBtn) {
-    if (missingModel || missingColor || isOutOfStock) {
+    if (missingModel || missingColor) {
       addBtn.disabled = true;
-      addBtn.innerHTML = `<i class="fas ${isOutOfStock ? 'fa-ban' : 'fa-exclamation-circle'}"></i><span>${msg}</span>`;
+      addBtn.innerHTML = `<i class="fas fa-exclamation-circle"></i><span>${msg}</span>`;
     } else {
       addBtn.disabled = false;
-      addBtn.innerHTML = `<i class="fas fa-cart-plus"></i><span>Ajouter au panier</span>`;
+      addBtn.innerHTML = `<i class="fas fa-cart-plus"></i><span>Panier</span>`;
     }
   }
 
   if (buyBtn) {
-    if (missingModel || missingColor || isOutOfStock) {
+    if (missingModel || missingColor) {
       buyBtn.disabled = true;
-      buyBtn.innerHTML = `<i class="fas ${isOutOfStock ? 'fa-ban' : 'fa-exclamation-circle'}"></i><span>${msg}</span>`;
+      buyBtn.innerHTML = `<i class="fas fa-exclamation-circle"></i><span>${msg}</span>`;
     } else {
       buyBtn.disabled = false;
-      buyBtn.innerHTML = `<i class="fas fa-bolt"></i><span>Acheter maintenant</span>`;
+      buyBtn.innerHTML = `<i class="fas fa-bolt"></i><span>Acheter</span>`;
     }
   }
 
   if (mobileAddBtn) {
-    if (missingModel || missingColor || isOutOfStock) {
+    if (missingModel || missingColor) {
       mobileAddBtn.disabled = true;
-      mobileAddBtn.innerHTML = `<i class="fas ${isOutOfStock ? 'fa-ban' : 'fa-exclamation-circle'}"></i><span>${isOutOfStock ? 'Épuisé' : msg}</span>`;
+      mobileAddBtn.innerHTML = `<i class="fas fa-exclamation-circle"></i><span>Panier</span>`;
     } else {
       mobileAddBtn.disabled = false;
       mobileAddBtn.innerHTML = `<i class="fas fa-cart-plus"></i><span>Panier</span>`;
@@ -879,9 +721,9 @@ function updateActionButtons() {
   }
 
   if (mobileBuyBtn) {
-    if (missingModel || missingColor || isOutOfStock) {
+    if (missingModel || missingColor) {
       mobileBuyBtn.disabled = true;
-      mobileBuyBtn.innerHTML = `<i class="fas ${isOutOfStock ? 'fa-ban' : 'fa-exclamation-circle'}"></i><span>${isOutOfStock ? 'Épuisé' : msg}</span>`;
+      mobileBuyBtn.innerHTML = `<i class="fas fa-exclamation-circle"></i><span>Acheter</span>`;
     } else {
       mobileBuyBtn.disabled = false;
       mobileBuyBtn.innerHTML = `<i class="fas fa-bolt"></i><span>Acheter</span>`;
@@ -899,8 +741,7 @@ function updateWhatsAppButton() {
 
   let message = `Bonjour, je suis intéressé par ce produit :\n\n`;
   message += `*Nom* : ${name}\n`;
-  message += `*Prix* : ${(Number(price) * selectedQuantity).toLocaleString('en-IN')}F (${selectedQuantity} × ${Number(price).toLocaleString('en-IN')}F)\n`;
-  message += `*Quantité* : ${selectedQuantity}\n`;
+  message += `*Prix* : ${parseFloat(price).toLocaleString('en-IN')}F\n`;
   if (selectedModel) message += `*Modèle* : ${selectedModel}\n`;
   if (selectedColor) message += `*Couleur* : ${selectedColor}\n`;
   message += `\n*Image* : ${imageUrl}\n`;
@@ -919,8 +760,13 @@ updateSelectedInfo = function() {
 
 window.addToCart = async function () {
   try {
-    if (!productData || !id) return;
     const user = auth.currentUser;
+    if (!user) {
+      showToast("Please login first");
+      setTimeout(() => window.location.href = "login.html", 1500);
+      return;
+    }
+
     const missingModel = hasModels && !selectedModel;
     const missingColor = hasColors && !selectedColor;
     if (missingModel || missingColor) {
@@ -928,69 +774,49 @@ window.addToCart = async function () {
         missingModel ? "Choisissez un modèle" : "Choisissez une couleur");
       return;
     }
-    const availableStock = getTrackedStock();
-    if (availableStock !== null && selectedQuantity > availableStock) {
-      showToast("La quantité demandée dépasse le stock disponible");
-      return;
-    }
+
+    const cartRef = doc(db, "users", user.uid, "cart", id);
+    const cartSnap = await getDoc(cartRef);
 
     const cartItem = {
       name: productData.name,
       price: productData.price,
       imageUrl: productData.imageUrl,
-      quantity: selectedQuantity,
+      quantity: 1,
       selectedModel,
       selectedColor
     };
 
-    if (!user) {
-      const guestCart = JSON.parse(localStorage.getItem("guestCart") || "[]");
-      const existing = guestCart.find(item =>
-        item.id === id && item.selectedModel === selectedModel && item.selectedColor === selectedColor
-      );
-      const currentProductQuantity = guestCart.reduce((total, item) =>
-        total + (item.id === id ? Number(item.quantity) || 0 : 0), 0);
-      if (availableStock !== null && currentProductQuantity + selectedQuantity > availableStock) {
-        showToast("La quantité demandée dépasse le stock disponible");
-        return;
+    if (cartSnap.exists()) {
+      const data = cartSnap.data();
+      if (data.selectedModel === selectedModel && data.selectedColor === selectedColor) {
+        cartItem.quantity = data.quantity + 1;
       }
-      if (existing) existing.quantity = (Number(existing.quantity) || 0) + selectedQuantity;
-      else guestCart.push({ id, ...cartItem });
-      localStorage.setItem("guestCart", JSON.stringify(guestCart));
-      const badge = document.getElementById('nav-cart-badge');
-      if (badge) {
-        const totalItems = guestCart.reduce((total, item) => total + (Number(item.quantity) || 0), 0);
-        badge.textContent = String(totalItems);
-        badge.style.display = totalItems > 0 ? 'inline-block' : 'none';
-      }
+      await setDoc(cartRef, cartItem);
     } else {
-      const cartRef = doc(db, "users", user.uid, "cart", id);
-      const cartSnap = await getDoc(cartRef);
-      if (cartSnap.exists()) {
-        const data = cartSnap.data();
-        if (data.selectedModel === selectedModel && data.selectedColor === selectedColor) {
-          if (availableStock !== null && (Number(data.quantity) || 0) + selectedQuantity > availableStock) {
-            showToast("La quantité demandée dépasse le stock disponible");
-            return;
-          }
-          cartItem.quantity = (Number(data.quantity) || 0) + selectedQuantity;
-        }
-      }
       await setDoc(cartRef, cartItem);
     }
 
-    showToast(`${productData.name} ajouté au panier`);
+    const selections = [];
+    if (selectedModel) selections.push(`Model: ${selectedModel}`);
+    if (selectedColor) selections.push(`Color: ${selectedColor}`);
+    showToast(`${productData.name} Ajouté au panier!`);
 
   } catch (error) {
     console.error("Cart Error:", error);
-    showToast("Impossible d'ajouter au panier");
+    showToast("Error adding to cart");
   }
 };
 
 window.buyNow = async function () {
   try {
-    if (!productData || !id) return;
     const user = auth.currentUser;
+    if (!user) {
+      showToast("Please login first");
+      setTimeout(() => window.location.href = "login.html", 1500);
+      return;
+    }
+
     const missingModel = hasModels && !selectedModel;
     const missingColor = hasColors && !selectedColor;
     if (missingModel || missingColor) {
@@ -998,39 +824,17 @@ window.buyNow = async function () {
         missingModel ? "Choisissez un modèle" : "Choisissez une couleur");
       return;
     }
-    const availableStock = getTrackedStock();
-    if (availableStock !== null && selectedQuantity > availableStock) {
-      showToast("La quantité demandée dépasse le stock disponible");
-      return;
-    }
 
+    const cartRef = doc(db, "users", user.uid, "cart", id);
     const cartItem = {
       name: productData.name,
       price: productData.price,
       imageUrl: productData.imageUrl,
-      quantity: selectedQuantity,
+      quantity: 1,
       selectedModel,
       selectedColor
     };
-
-    if (!user) {
-      const guestCart = JSON.parse(localStorage.getItem("guestCart") || "[]");
-      const existingIndex = guestCart.findIndex(item =>
-        item.id === id && item.selectedModel === selectedModel && item.selectedColor === selectedColor
-      );
-      const otherProductQuantity = guestCart.reduce((total, item, index) =>
-        total + (index !== existingIndex && item.id === id ? Number(item.quantity) || 0 : 0), 0);
-      if (availableStock !== null && otherProductQuantity + selectedQuantity > availableStock) {
-        showToast("La quantité demandée dépasse le stock disponible");
-        return;
-      }
-      if (existingIndex >= 0) guestCart[existingIndex] = { id, ...cartItem };
-      else guestCart.push({ id, ...cartItem });
-      localStorage.setItem("guestCart", JSON.stringify(guestCart));
-    } else {
-      const cartRef = doc(db, "users", user.uid, "cart", id);
-      await setDoc(cartRef, cartItem);
-    }
+    await setDoc(cartRef, cartItem);
 
     window.location.href = "checkout.html";
 
@@ -1042,7 +846,7 @@ window.buyNow = async function () {
 
 // Show generic model selection modal (works for ALL models, not just iPhone)
 window.showModelSelectorModal = function() {
-  const modal = document.getElementById('model-selector-modal');
+  const modal = document.getElementById('model-elector-modal');
   if (modal) { modal.remove(); }
   if (!productData || !productData.models || !productData.models.length) return;
 
@@ -1183,9 +987,9 @@ window.showModelSelectorModal = function() {
           <div class="modal-header-title">
             <i class="fas fa-th-large"></i> Choisir un modèle
           </div>
-          <span class="modal-subtitle">${escapeHtml(productData.name || 'Produit')}</span>
+          <span class="modal-subtitle">${productData.name}</span>
         </div>
-        <button class="modal-close" type="button" aria-label="Fermer">
+        <button class="modal-close" onclick="closeModelSelectorModal()">
           <i class="fas fa-times"></i>
         </button>
       </div>
@@ -1196,17 +1000,16 @@ window.showModelSelectorModal = function() {
       <div id="model-selector-list" class="modal-list">
         ${productData.models.map(m => {
           const isSelected = selectedModel === m;
-          return `<button type="button"
+          return `<button onclick="selectModelFromModal('${m.replace(/'/g, "\\'")}')"
             class="model-modal-item ${isSelected ? 'selected' : ''}"
-            data-model="${escapeHtml(String(m).toLowerCase())}"
-            data-value="${escapeHtml(m)}">
+            data-model="${m.toLowerCase()}">
             ${isSelected ? '<i class="fas fa-check-circle check-icon"></i>' : ''}
-            ${escapeHtml(m)}
+            ${m}
           </button>`;
         }).join('')}
       </div>
       <div class="modal-footer">
-        <button class="modal-apply-btn" type="button">
+        <button class="modal-apply-btn" onclick="closeModelSelectorModal()">
           <i class="fas fa-check"></i> Appliquer
         </button>
       </div>
@@ -1222,12 +1025,6 @@ window.showModelSelectorModal = function() {
   // Search/filter functionality
   const searchInput = document.getElementById('model-search-input');
   const list = document.getElementById('model-selector-list');
-  modalEl.querySelector('.modal-close').addEventListener('click', window.closeModelSelectorModal);
-  modalEl.querySelector('.modal-apply-btn').addEventListener('click', window.closeModelSelectorModal);
-  list.addEventListener('click', (event) => {
-    const button = event.target.closest('.model-modal-item');
-    if (button) window.selectModelFromModal(button.dataset.value);
-  });
   searchInput.addEventListener('input', (e) => {
     const query = e.target.value.toLowerCase();
     list.querySelectorAll('.model-modal-item').forEach(item => {

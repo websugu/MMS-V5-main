@@ -561,10 +561,6 @@
         background: #fed7aa;
         color: #92400e;
       }
-      .status-processed {
-        background: #dbeafe;
-        color: #1e40af;
-      }
       .status-shipped {
         background: #dbeafe;
         color: #1e40af;
@@ -644,245 +640,6 @@
         font-size: 14px;
         font-weight: 600;
       }
-      .dashboard-toolbar,
-      .section-toolbar {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        flex-wrap: wrap;
-        margin-bottom: 24px;
-      }
-      .toolbar-actions {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        flex-wrap: wrap;
-      }
-      .date-input {
-        width: auto;
-        min-width: 145px;
-        padding: 11px 12px;
-        font-size: 13px;
-      }
-      .insight-grid {
-        display: grid;
-        grid-template-columns: minmax(0, 1.7fr) minmax(280px, 1fr);
-        gap: 24px;
-        margin-bottom: 32px;
-      }
-      .panel-card {
-        background: white;
-        border: 1px solid #e2e8f0;
-        border-radius: 16px;
-        padding: 24px;
-        box-shadow: 0 8px 32px rgba(15, 23, 42, 0.06);
-      }
-      .sales-chart {
-        height: 220px;
-        display: flex;
-        align-items: flex-end;
-        gap: 12px;
-        padding: 24px 8px 8px;
-        border-bottom: 1px solid #e2e8f0;
-      }
-      .chart-column {
-        flex: 1;
-        min-width: 28px;
-        height: 100%;
-        display: flex;
-        flex-direction: column;
-        justify-content: flex-end;
-        align-items: center;
-        gap: 8px;
-      }
-      .chart-bar {
-        width: 100%;
-        max-width: 42px;
-        min-height: 4px;
-        border-radius: 8px 8px 3px 3px;
-        background: linear-gradient(180deg, #60a5fa, #2563eb);
-        transition: height 0.35s ease;
-        position: relative;
-      }
-      .chart-value {
-        font-size: 10px;
-        color: #64748b;
-        white-space: nowrap;
-      }
-      .chart-label {
-        font-size: 11px;
-        color: #94a3b8;
-        font-weight: 600;
-      }
-      .insight-row {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        padding: 12px 0;
-        border-bottom: 1px solid #f1f5f9;
-        font-size: 13px;
-      }
-      .insight-row:last-child {
-        border-bottom: none;
-      }
-      .table-responsive {
-        overflow-x: auto;
-      }
-      .dashboard-detail-grid {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 24px;
-      }
-      .compact-select {
-        min-width: 150px;
-        padding: 11px 14px;
-        font-size: 13px;
-      }
-      :root {
-        --admin-blue: #2563eb;
-        --admin-ink: #172033;
-        --admin-muted: #64748b;
-        --admin-border: #e7edf5;
-        --admin-canvas: #f4f7fb;
-      }
-      body {
-        background: var(--admin-canvas);
-        color: var(--admin-ink);
-      }
-      .navbar {
-        position: sticky;
-        top: 0;
-        z-index: 20;
-        min-height: 76px;
-        padding: 14px 32px;
-        border-bottom: 1px solid var(--admin-border);
-        box-shadow: 0 4px 18px rgba(15, 23, 42, .04);
-      }
-      .logo { font-size: 21px; letter-spacing: -.5px; }
-      .logo i { color: var(--admin-blue); margin-right: 6px; }
-      .user-info { color: var(--admin-muted); font-size: 14px; font-weight: 600; }
-      .logout-btn { padding: 10px 15px; border-radius: 10px; font-size: 13px; }
-      .app-layout { min-height: calc(100vh - 76px); max-width: 1720px; margin: 0 auto; }
-      .sidebar {
-        position: sticky;
-        top: 76px;
-        align-self: flex-start;
-        width: 248px;
-        min-width: 248px;
-        height: calc(100vh - 76px);
-        padding: 28px 16px;
-        border-right: 1px solid var(--admin-border);
-        box-shadow: none;
-      }
-      .sidebar-nav { gap: 6px; }
-      .sidebar-item { padding: 13px 15px; border-radius: 10px; font-size: 14px; }
-      .sidebar-item:not(.active):hover { color: var(--admin-ink); background: #f1f5f9; }
-      .sidebar-item.active {
-        background: #eff6ff;
-        color: #1d4ed8;
-        box-shadow: inset 3px 0 #2563eb;
-      }
-      .sidebar-item.active .count-badge { background: #dbeafe !important; color: #1d4ed8; }
-      .main-content { min-width: 0; padding: 32px; }
-      .content-section {
-        min-height: calc(100vh - 140px);
-        padding: 32px;
-        border: 1px solid var(--admin-border);
-        border-radius: 16px;
-        box-shadow: 0 8px 28px rgba(15, 23, 42, .04);
-      }
-      .stats-grid { gap: 16px; margin-bottom: 24px; }
-      .stat-card {
-        padding: 22px;
-        border: 1px solid var(--admin-border);
-        border-radius: 14px;
-        box-shadow: 0 4px 14px rgba(15, 23, 42, .035);
-      }
-      .stat-card:hover { transform: translateY(-2px); }
-      .stat-value { font-size: 28px; letter-spacing: -.6px; }
-      .panel-card {
-        border-color: var(--admin-border);
-        border-radius: 14px;
-        box-shadow: 0 4px 16px rgba(15, 23, 42, .035);
-      }
-      .btn { border-radius: 9px; }
-      .btn-primary { background: var(--admin-blue); }
-      .btn-primary:hover { background: #1d4ed8; }
-      .form-input, .form-textarea { border: 1px solid #dbe3ee; border-radius: 9px; }
-      .orders-table {
-        min-height: 0;
-        border: 1px solid var(--admin-border);
-        border-radius: 12px;
-        box-shadow: none;
-      }
-      .orders-table th {
-        position: sticky;
-        top: 0;
-        z-index: 1;
-        padding: 14px 12px;
-        background: #f8fafc;
-        font-size: 11px;
-        letter-spacing: .55px;
-      }
-      .orders-table td { padding: 14px 12px; }
-      .orders-list { max-height: 70vh; }
-      .table-responsive { overflow-x: auto; border-radius: 12px; }
-      .section-kicker {
-        margin: 0 0 8px;
-        color: var(--admin-muted);
-        font-size: 11px;
-        font-weight: 700;
-        letter-spacing: 1px;
-        text-transform: uppercase;
-      }
-      .bulk-toolbar {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        flex-wrap: wrap;
-        margin: 0 0 16px;
-        padding: 12px 14px;
-        border: 1px solid var(--admin-border);
-        border-radius: 11px;
-        background: #f8fafc;
-      }
-      .bulk-toolbar [disabled] { opacity: .5; cursor: not-allowed; }
-      .bulk-toolbar .form-input { width: auto; padding: 9px 12px; }
-      @media (max-width: 1024px) {
-        .sidebar .section-kicker { display: none; }
-        .sidebar {
-          position: static;
-          height: auto;
-          min-width: 0;
-          border-right: 0;
-          border-bottom: 1px solid var(--admin-border);
-          padding: 10px 16px;
-        }
-        .sidebar-nav { gap: 8px; }
-        .sidebar-item { width: auto; white-space: nowrap; }
-        .main-content { padding: 20px; }
-        .content-section { min-height: 0; padding: 24px; }
-      }
-      @media (max-width: 600px) {
-        .navbar { padding: 12px 16px; }
-        .logo { font-size: 18px; }
-        .user-info { gap: 8px; }
-        .user-info #user-name { max-width: 140px; overflow: hidden; text-overflow: ellipsis; }
-        .logout-btn { padding: 9px 10px; }
-        .main-content { padding: 12px; }
-        .content-section { padding: 18px 14px; border-radius: 12px; }
-        .dashboard-toolbar h2, .section-toolbar h3 { font-size: 22px !important; }
-        .toolbar-actions { width: 100%; }
-        .toolbar-actions > * { max-width: 100%; }
-        .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-        .stat-card { gap: 10px; padding: 14px 10px; }
-        .stat-icon { width: 40px; height: 40px; font-size: 17px; }
-        .stat-value { font-size: 21px; }
-        .stat-label { font-size: 11px; }
-        .sales-chart { gap: 5px; padding-right: 0; padding-left: 0; }
-      }
 
       @media (max-width: 1024px) {
         .app-layout {
@@ -899,12 +656,6 @@
         }
         .main-content {
           padding: 20px;
-        }
-        .insight-grid {
-          grid-template-columns: 1fr;
-        }
-        .dashboard-detail-grid {
-          grid-template-columns: 1fr;
         }
       }
 
@@ -944,17 +695,12 @@
     <div class="app-layout">
       <div class="sidebar">
         <div class="sidebar-nav">
-          <div class="section-kicker" style="padding: 4px 15px 8px; width: 100%;">Workspace</div>
           <button class="sidebar-item active" onclick="showTab('dashboard')">
             <i class="fas fa-chart-line"></i> Dashboard
           </button>
           <button class="sidebar-item" onclick="showTab('products')">
             <i class="fas fa-boxes"></i> Products
             <span id="products-count" class="count-badge"></span>
-          </button>
-          <button class="sidebar-item" onclick="showTab('inventory')">
-            <i class="fas fa-warehouse"></i> Inventory
-            <span id="inventory-alert-count" class="count-badge"></span>
           </button>
           <button class="sidebar-item" onclick="showTab('orders')">
             <i class="fas fa-shopping-bag"></i> Orders
@@ -963,9 +709,6 @@
           <button class="sidebar-item" onclick="showTab('customers')">
             <i class="fas fa-users"></i> Customers
             <span id="customers-count" class="count-badge"></span>
-          </button>
-          <button class="sidebar-item" onclick="showTab('reports')">
-            <i class="fas fa-chart-column"></i> Reports
           </button>
 
 
@@ -987,20 +730,9 @@
 
         <!-- Dashboard Section -->
         <div id="dashboard-section" class="content-section active">
-          <div class="dashboard-toolbar">
-            <h2 style="font-size: 28px; font-weight: 700">
-              <i class="fas fa-chart-line"></i> Dashboard Overview
-            </h2>
-            <div class="toolbar-actions">
-              <span id="dashboard-updated" style="font-size:12px;color:#94a3b8"></span>
-              <button onclick="loadDashboard()" class="btn btn-secondary" type="button">
-                <i class="fas fa-arrows-rotate"></i> Refresh
-              </button>
-              <button onclick="exportDashboardReport()" class="btn btn-primary" type="button">
-                <i class="fas fa-file-csv"></i> Export Report
-              </button>
-            </div>
-          </div>
+          <h2 style="font-size: 28px; font-weight: 700; margin-bottom: 32px">
+            <i class="fas fa-chart-line"></i> Dashboard Overview
+          </h2>
 
           <div class="stats-grid">
             <div class="stat-card">
@@ -1044,25 +776,8 @@
             </div>
           </div>
 
-          <div class="insight-grid">
-            <div class="panel-card">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
-                <h3 style="font-size:20px;font-weight:700;">Sales — Last 7 Days</h3>
-                <span id="sales-period-total" style="font-weight:700;color:#059669;"></span>
-              </div>
-              <div id="dash-sales-chart" class="sales-chart">
-                <div class="loading" style="width:100%;padding:20px;">Loading...</div>
-              </div>
-            </div>
-            <div class="panel-card">
-              <h3 style="font-size:20px;font-weight:700;margin-bottom:12px;">Low Stock Alerts</h3>
-              <div id="dash-low-stock">
-                <div class="loading" style="padding:20px;">Loading...</div>
-              </div>
-            </div>
-          </div>
 
-          <div class="dashboard-detail-grid">
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px">
             <div>
               <h3
                 style="font-size: 20px; font-weight: 700; margin-bottom: 20px"
@@ -1094,7 +809,6 @@
 
         <!-- Products Section -->
         <div id="products-section" class="content-section">
-          <p class="section-kicker">Catalog management</p>
           <div class="form-grid">
             <div>
               <h2 style="margin-bottom: 8px; font-size: 28px; font-weight: 700">
@@ -1261,26 +975,38 @@
           </form>
 
           <div style="margin-top: 48px">
-            <div class="section-toolbar">
+            <div
+              style="
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-bottom: 24px;
+                flex-wrap: wrap;
+                gap: 16px;
+              "
+            >
               <h3 style="font-size: 24px">All Products</h3>
-              <div class="toolbar-actions">
-                <select id="product-status-filter" class="form-input compact-select" onchange="applyProductFilters()">
-                  <option value="all">All statuses</option>
-                  <option value="active">Active</option>
-                  <option value="draft">Draft</option>
-                  <option value="low-stock">Low stock (≤ 5)</option>
-                </select>
-                <div style="position: relative; max-width: 320px; width: 100%">
-                  <i class="fas fa-search" style="position:absolute;left:16px;top:50%;transform:translateY(-50%);color:#94a3b8;"></i>
-                  <input type="text" id="product-search" class="form-input" placeholder="Search products..." style="padding-left:44px" />
-                </div>
-                <button onclick="exportProducts()" class="btn btn-secondary" type="button">
-                  <i class="fas fa-file-csv"></i> Export
-                </button>
+              <div style="position: relative; max-width: 320px; width: 100%">
+                <i
+                  class="fas fa-search"
+                  style="
+                    position: absolute;
+                    left: 16px;
+                    top: 50%;
+                    transform: translateY(-50%);
+                    color: #94a3b8;
+                  "
+                ></i>
+                <input
+                  type="text"
+                  id="product-search"
+                  class="form-input"
+                  placeholder="Search products..."
+                  style="padding-left: 44px"
+                />
               </div>
             </div>
             <div id="admin-products">
-              <div class="table-responsive">
               <table class="orders-table" style="min-height: unset">
                 <thead>
                   <tr>
@@ -1295,75 +1021,12 @@
                 </thead>
                 <tbody id="products-tbody"></tbody>
               </table>
-              </div>
             </div>
-          </div>
-        </div>
-
-        <!-- Inventory Section -->
-        <div id="inventory-section" class="content-section">
-          <p class="section-kicker">Stock control</p>
-          <div class="section-toolbar">
-            <div>
-              <h2 style="font-size:28px;font-weight:700;">Inventory</h2>
-              <p style="color:#64748b;margin-top:6px;">Review stock levels and update quantities.</p>
-            </div>
-            <div class="toolbar-actions">
-              <button onclick="loadInventory()" class="btn btn-secondary" type="button">
-                <i class="fas fa-arrows-rotate"></i> Refresh
-              </button>
-              <button onclick="exportInventory()" class="btn btn-primary" type="button">
-                <i class="fas fa-file-csv"></i> Export stock
-              </button>
-            </div>
-          </div>
-          <div class="stats-grid">
-            <div class="stat-card">
-              <div class="stat-icon blue"><i class="fas fa-boxes-stacked"></i></div>
-              <div><div class="stat-value" id="inventory-sku-count">0</div><div class="stat-label">Products tracked</div></div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-icon green"><i class="fas fa-cubes"></i></div>
-              <div><div class="stat-value" id="inventory-unit-count">0</div><div class="stat-label">Units in stock</div></div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-icon orange"><i class="fas fa-triangle-exclamation"></i></div>
-              <div><div class="stat-value" id="inventory-low-count">0</div><div class="stat-label">Low stock (≤ 5)</div></div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-icon red"><i class="fas fa-circle-xmark"></i></div>
-              <div><div class="stat-value" id="inventory-out-count">0</div><div class="stat-label">Out of stock</div></div>
-            </div>
-          </div>
-          <div class="section-toolbar">
-            <div class="toolbar-actions">
-              <div style="position:relative;max-width:320px;width:100%;">
-                <i class="fas fa-search" style="position:absolute;left:15px;top:50%;transform:translateY(-50%);color:#94a3b8;"></i>
-                <input id="inventory-search" class="form-input" type="search" placeholder="Search name or SKU..." style="padding-left:42px;" oninput="renderInventory()" />
-              </div>
-              <select id="inventory-filter" class="form-input compact-select" onchange="renderInventory()" aria-label="Filter inventory">
-                <option value="all">All stock levels</option>
-                <option value="low">Low stock (≤ 5)</option>
-                <option value="out">Out of stock</option>
-                <option value="healthy">Healthy stock</option>
-              </select>
-            </div>
-          </div>
-          <div class="table-responsive">
-            <table class="orders-table">
-              <thead>
-                <tr><th>Product</th><th>SKU</th><th>Category</th><th>Price</th><th>Quantity</th><th>Availability</th><th>Actions</th></tr>
-              </thead>
-              <tbody id="inventory-tbody">
-                <tr><td colspan="7" style="text-align:center;padding:48px;color:#94a3b8;">Open the tab to load inventory.</td></tr>
-              </tbody>
-            </table>
           </div>
         </div>
 
         <!-- Orders Section -->
         <div id="orders-section" class="content-section">
-          <p class="section-kicker">Fulfillment</p>
           <div
             style="
               display: flex;
@@ -1411,20 +1074,6 @@
               >
                 <i class="fas fa-refresh"></i> Refresh
               </button>
-              <button onclick="exportOrders()" class="btn btn-primary" type="button" style="padding:12px 24px;">
-                <i class="fas fa-file-csv"></i> Export
-              </button>
-            </div>
-          </div>
-          <div class="section-toolbar">
-            <div class="toolbar-actions">
-              <label style="font-size:12px;color:#64748b;">From
-                <input type="date" id="order-date-from" class="form-input date-input" onchange="applyOrderFilters()" />
-              </label>
-              <label style="font-size:12px;color:#64748b;">To
-                <input type="date" id="order-date-to" class="form-input date-input" onchange="applyOrderFilters()" />
-              </label>
-              <button onclick="clearOrderDates()" class="btn btn-secondary" type="button" style="padding:11px 14px;">Clear dates</button>
             </div>
           </div>
           <div class="filter-bar">
@@ -1452,30 +1101,11 @@
             >
               Delivered
             </button>
-            <button class="filter-btn" onclick="filterOrders('cancelled', this)">
-              Cancelled
-            </button>
-          </div>
-          <div class="bulk-toolbar">
-            <span id="bulk-selected-count" style="font-size:13px;font-weight:600;color:#475569;">0 selected</span>
-            <select id="bulk-order-status" class="form-input compact-select" aria-label="Set selected orders status">
-              <option value="">Change status to...</option>
-              <option value="processed">Processed</option>
-              <option value="shipped">Shipped</option>
-              <option value="delivered">Delivered</option>
-              <option value="cancelled">Cancelled</option>
-            </select>
-            <button id="bulk-order-apply" onclick="applyBulkOrderStatus()" class="btn btn-primary" type="button" disabled>
-              Apply to selected
-            </button>
-            <button onclick="clearOrderSelection()" class="btn btn-secondary" type="button">Clear selection</button>
           </div>
           <div id="admin-orders" class="orders-list">
-            <div class="table-responsive">
             <table class="orders-table">
               <thead>
                 <tr>
-                  <th><input id="select-visible-orders" type="checkbox" aria-label="Select visible orders" onchange="toggleVisibleOrders(this.checked)" /></th>
                   <th>ID</th>
                   <th>Customer</th>
                   <th>Date</th>
@@ -1487,13 +1117,11 @@
               </thead>
               <tbody id="orders-tbody"></tbody>
             </table>
-            </div>
           </div>
         </div>
 
         <!-- Customers Section -->
         <div id="customers-section" class="content-section">
-          <p class="section-kicker">Customer directory</p>
 
           <div
 
@@ -1544,92 +1172,23 @@
               >
                 <i class="fas fa-refresh"></i> Refresh
               </button>
-              <button onclick="exportCustomers()" class="btn btn-primary" type="button" style="padding:12px 24px;">
-                <i class="fas fa-file-csv"></i> Export
-              </button>
             </div>
           </div>
           <div id="admin-customers" class="orders-list">
-            <div class="table-responsive">
-              <table class="orders-table">
-                <thead>
-                  <tr>
-                    <th>Customer</th>
-                    <th>Contact</th>
-                    <th>Location</th>
-                    <th>Orders</th>
-                    <th>Total Spent</th>
-                    <th>Logins</th>
-                  </tr>
-                </thead>
-                <tbody id="customers-tbody"></tbody>
-              </table>
-            </div>
+            <table class="orders-table">
+              <thead>
+                <tr>
+                  <th>Customer</th>
+                  <th>Contact</th>
+                  <th>Location</th>
+                  <th>Orders</th>
+                  <th>Total Spent</th>
+                  <th>Logins</th>
+                </tr>
+              </thead>
+              <tbody id="customers-tbody"></tbody>
+            </table>
           </div>
-        </div>
-
-        <!-- Reports Section -->
-        <div id="reports-section" class="content-section">
-            <p class="section-kicker">Business insights</p>
-            <div class="section-toolbar">
-              <div>
-                <h2 style="font-size:28px;font-weight:700;">Sales reports</h2>
-                <p style="color:#64748b;margin-top:6px;">Analyze order performance for a selected period.</p>
-              </div>
-              <button onclick="exportSalesReport()" class="btn btn-primary" type="button">
-                <i class="fas fa-file-csv"></i> Export report
-              </button>
-            </div>
-            <div class="toolbar-actions" style="margin-bottom:24px;">
-              <label style="font-size:12px;color:#64748b;">From
-                <input id="report-date-from" class="form-input date-input" type="date" onchange="renderSalesReport()" />
-              </label>
-              <label style="font-size:12px;color:#64748b;">To
-                <input id="report-date-to" class="form-input date-input" type="date" onchange="renderSalesReport()" />
-              </label>
-              <select id="report-status" class="form-input compact-select" onchange="renderSalesReport()" aria-label="Filter report by order status">
-                <option value="all">All statuses</option>
-                <option value="pending">Pending</option>
-                <option value="processed">Processed</option>
-                <option value="shipped">Shipped</option>
-                <option value="delivered">Delivered</option>
-                <option value="cancelled">Cancelled</option>
-              </select>
-              <button onclick="clearReportFilters()" class="btn btn-secondary" type="button">Reset filters</button>
-            </div>
-            <div class="stats-grid">
-              <div class="stat-card">
-                <div class="stat-icon blue"><i class="fas fa-receipt"></i></div>
-                <div><div class="stat-value" id="report-order-count">0</div><div class="stat-label">Orders in period</div></div>
-              </div>
-              <div class="stat-card">
-                <div class="stat-icon green"><i class="fas fa-coins"></i></div>
-                <div><div class="stat-value" id="report-revenue">0F</div><div class="stat-label">Revenue in period</div></div>
-              </div>
-              <div class="stat-card">
-                <div class="stat-icon orange"><i class="fas fa-chart-simple"></i></div>
-                <div><div class="stat-value" id="report-average">0F</div><div class="stat-label">Average order value</div></div>
-              </div>
-              <div class="stat-card">
-                <div class="stat-icon red"><i class="fas fa-box-open"></i></div>
-                <div><div class="stat-value" id="report-units">0</div><div class="stat-label">Items sold</div></div>
-              </div>
-            </div>
-            <div class="dashboard-detail-grid">
-              <div class="panel-card">
-                <h3 style="font-size:18px;font-weight:700;margin-bottom:12px;">Order status</h3>
-                <div id="report-status-breakdown"></div>
-              </div>
-              <div class="panel-card">
-                <h3 style="font-size:18px;font-weight:700;margin-bottom:12px;">Best-selling products</h3>
-                <div class="table-responsive">
-                  <table class="orders-table">
-                    <thead><tr><th>Product</th><th>Units</th><th>Item revenue</th></tr></thead>
-                    <tbody id="report-products-tbody"></tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
         </div>
       </div>
     </div>

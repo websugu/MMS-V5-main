@@ -2,7 +2,7 @@
   "name": "Oncase - Coques pour iPhone et Posters haut de gamme",
   "short_name": "Oncase",
   "description": "Boutique en ligne pour coques iPhone et accessoires",
-  "start_url": "./index.html",
+  "start_url": "/index.html",
   "display": "standalone",
   "background_color": "#f8fafc",
   "theme_color": "#e2171f",
